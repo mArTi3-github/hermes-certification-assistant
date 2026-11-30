@@ -9,7 +9,7 @@
 # Штатные скиллы Hermes (bundled) здесь не упоминаются: они приезжают сами.
 
 [defaults]
-publish_categories: certification
+publish_categories: certification, methodology
 
 # Явные исключения: публикуются, хотя их категория не в списке по умолчанию.
 [publish]
