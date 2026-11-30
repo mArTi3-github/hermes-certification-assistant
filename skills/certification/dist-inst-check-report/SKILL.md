@@ -1,7 +1,7 @@
 ---
 name: dist-inst-check-report
 description: "Проверка материалов исследования установки по Методике ВУ."
-version: 1.2.0
+version: 1.2.1
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
