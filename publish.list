@@ -22,3 +22,4 @@ software-development/task-clarification
 
 # Явно локальные: не публикуются, даже если попадут в публикуемую категорию.
 [private]
+certification/dist-crc-report-check        # DIST.CRC в работе: публикуем после готовности скилла

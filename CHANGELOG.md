@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-11-30 — `publish.list`: `certification/dist-crc-report-check` переведён в `[private]` — скилл DIST.CRC ещё в работе и команде пока не публикуется (duushess)
+
 ## 1.41.0 — 2026-11-30
 
 - 2026-11-30 — document-analysis: новый скилл разбора НПА, ГОСТ и методических документов в категории `methodology`; `publish.list` публикует `methodology/*` по умолчанию (spirit-moon-1)
