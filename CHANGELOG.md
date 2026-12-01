@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-01 — dist-crc-report-check: новый скилл — съём и проверка контрольных сумм дистрибутива (DIST.CRC) по Методике ВУ; gostsum в WSL/Ubuntu не воспроизводит Стрибог-256 (Hermes Colleague)
+
 ## 1.41.0 — 2026-11-30
 
 - 2026-11-30 — document-analysis: новый скилл разбора НПА, ГОСТ и методических документов в категории `methodology`; `publish.list` публикует `methodology/*` по умолчанию (spirit-moon-1)
