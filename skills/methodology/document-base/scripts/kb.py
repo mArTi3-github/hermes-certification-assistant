@@ -95,6 +95,70 @@ def org_code(org: str) -> str:
 
 
 TOKENS_FILE = KB_ROOT / "tokens.yaml"
+REGISTRY_FILE = KB_ROOT / "registry.yaml"
+
+
+def load_registry() -> dict:
+    if not REGISTRY_FILE.exists():
+        return {"version": 1, "documents": {}}
+    data = yaml.safe_load(REGISTRY_FILE.read_text(encoding="utf-8")) or {}
+    data.setdefault("documents", {})
+    return data
+
+
+def save_registry(reg: dict) -> None:
+    REGISTRY_FILE.write_text(yaml.safe_dump(reg, allow_unicode=True, sort_keys=True), encoding="utf-8")
+
+
+def cmd_plan(args) -> None:
+    """Реестр нужных документов: что заведено людьми, но текста ещё нет."""
+    reg = load_registry()
+    action = args.plan_action or "list"
+    docs = reg["documents"]
+
+    if action == "import":
+        src = Path(args.file).expanduser()
+        if not src.exists():
+            die(f"нет файла {src}")
+        raw = src.read_text(encoding="utf-8")
+        data = json.loads(raw) if raw.lstrip().startswith("[") else yaml.safe_load(raw)
+        if isinstance(data, dict):
+            data = data.get("documents") or list(data.values())
+        added = kept = 0
+        for rec in data:
+            doc_id = rec.get("id") or die("в записи нет id")
+            if doc_id in docs:
+                kept += 1
+                continue
+            docs[doc_id] = {"kind": rec.get("kind", ""), "number": str(rec.get("number", "")),
+                            "date": rec.get("date", ""), "org": rec.get("org", ""),
+                            "scope": rec.get("scope", "npa"), "title": rec.get("title", ""),
+                            "added_at": date.today().isoformat()}
+            if rec.get("note"):
+                docs[doc_id]["note"] = rec["note"]
+            added += 1
+        save_registry(reg)
+        print(f"в реестр добавлено: {added}; уже было: {kept}; всего в реестре: {len(docs)}")
+        return
+
+    manifest = load_manifest()
+    rows = []
+    for doc_id, rec in sorted(docs.items()):
+        loaded = doc_id in manifest["documents"]
+        if args.missing and loaded:
+            continue
+        rows.append([doc_id, f"{rec.get('kind','')} {rec.get('number','')}".strip(), rec.get("date", ""),
+                     rec.get("org", ""), "в базе" if loaded else "нужен текст",
+                     rec.get("title", "")[:60]])
+    if args.json:
+        print(json.dumps(rows, ensure_ascii=False))
+        return
+    if not rows:
+        print("реестр пуст")
+        return
+    print(table(rows, ["id", "вид/номер", "дата", "орган", "статус", "заголовок"]))
+    got = sum(1 for r in rows if r[4] == "в базе")
+    print(f"\nзаписей: {len(rows)}; в базе: {got}; нужен текст: {len(rows) - got}")
 
 
 def load_tokens() -> list[dict]:
@@ -1168,6 +1232,7 @@ def _keywords(text: str, n: int = 10) -> list[str]:
 def cmd_catalog(args) -> None:
     """Публичный каталог: реквизиты + ключевые слова, без текста документов."""
     manifest = load_manifest()
+    reg = load_registry()
     items = []
     for doc_id, meta in manifest["documents"].items():
         if args.scope and meta.get("scope") != args.scope:
@@ -1194,6 +1259,16 @@ def cmd_catalog(args) -> None:
             "sha256_txt": hashlib.sha256(text.encode("utf-8")).hexdigest() if text else "",
             "relations": meta.get("relations", {}),
         })
+    for doc_id, rec in sorted(reg["documents"].items()):
+        if doc_id in manifest["documents"]:
+            continue
+        if args.scope and rec.get("scope") != args.scope:
+            continue
+        items.append({"id": doc_id, "kind": rec.get("kind", ""), "number": rec.get("number", ""),
+                      "date": rec.get("date", ""), "org": rec.get("org", ""),
+                      "scope": rec.get("scope", ""), "status": "нужен текст", "version": "",
+                      "title": rec.get("title", ""), "keywords": [], "chars": 0,
+                      "sha256_txt": "", "relations": {}})
     if args.json:
         print(json.dumps(items, ensure_ascii=False, indent=1))
         return
@@ -1204,6 +1279,8 @@ def cmd_catalog(args) -> None:
     for it in items:
         out.append(f"| {it['id']} | {it['kind']} {it['number']} | {it['date']} | {it['org']} | "
                    f"{it['scope']} | {it['status']} | {', '.join(it['keywords'])} |")
+    got = sum(1 for it in items if it["status"] != "нужен текст")
+    out += ["", f"Документов в каталоге: {len(items)}; с текстом: {got}; ждут текста: {len(items) - got}."]
     body = "\n".join(out) + "\n"
     if args.out:
         Path(args.out).write_text(body, encoding="utf-8")
@@ -1364,6 +1441,13 @@ def main(argv=None) -> int:
     st.add_argument("doc_id")
     st.add_argument("status")
     st.set_defaults(func=cmd_status)
+
+    pl2 = sub.add_parser("plan", help="реестр нужных документов: import / list")
+    pl2.add_argument("plan_action", nargs="?", choices=["import", "list"])
+    pl2.add_argument("file")
+    pl2.add_argument("--missing", action="store_true")
+    pl2.add_argument("--json", action="store_true")
+    pl2.set_defaults(func=cmd_plan)
 
     tk = sub.add_parser("token", help="персональные токены: add / list / rm")
     tk.add_argument("token_action", nargs="?", choices=["add", "list", "rm"])
