@@ -283,6 +283,20 @@ rm -f "$ASK"
 `GIT_TERMINAL_PROMPT=0` обязателен: без него push в неинтерактивной сессии висит на приглашении
 пароля вместо понятной ошибки.
 
+**Когда SSH-порт закрыт.** Сеть может резать 22-й порт: `ssh: connect to host github.com port 22:
+Connection refused`, либо соединение висит (`timeout 15 ssh -T git@github.com` возвращает 124), при
+этом 443 работает. Разделяется одной пробой: `git ls-remote https://github.com/<owner>/<repo>.git`
+отвечает — значит дело не в ключе и не в правах. Тогда push идёт по HTTPS с токеном тем же
+`GIT_ASKPASS`-способом, remote не переписывается:
+
+```bash
+GIT_ASKPASS="$ASK" GIT_TERMINAL_PROMPT=0 \
+  git push https://github.com/<owner>/<repo>.git HEAD
+```
+
+В отчёте причину называют прямо («порт 22 закрыт, push по HTTPS»), иначе человек идёт чинить ключи,
+которые в порядке.
+
 ## Токен в выводе инструментов
 
 Строка, где токен подставляется в заголовок (`Authorization: Bearer $GITHUB_TOKEN` в
