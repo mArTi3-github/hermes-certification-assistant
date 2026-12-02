@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [fstek, сертификация, методика-ву, crc, gost-34.11-2012, streebog, дистрибутив, appsec]
     category: certification
-    related_skills: [dist-inst-report-check, dist-tst-report-check, dist-fuzz-report-check, stand-ftest]
+    related_skills: [dist-inst-check-report, dist-tst-check-report, dist-fuzz-check-report, stand-ftest]
 ---
 
 # Съём и проверка контрольных сумм дистрибутива (комплект DIST.CRC)
@@ -21,7 +21,7 @@ metadata:
 исследования» (абз. 9–10) и «Требования к результатам исследования».
 
 Скилл снимает и сверяет суммы; он не проверяет содержимое архивов и не подменяет
-исследование установки (`dist-inst-report-check`) или тестирование.
+исследование установки (`dist-inst-check-report`) или тестирование.
 
 ## When to Use
 
@@ -180,7 +180,7 @@ python3 $S/crc_distro_calc.py <каталог> --product P --version V --out DIR
 
 ## Вердикты
 
-Словарь как в `dist-inst-report-check`: **выполнено** / **не выполнено** /
+Словарь как в `dist-inst-check-report`: **выполнено** / **не выполнено** /
 **не подтверждено материалами** / **вне области проверки**, с указанием объёма:
 «выполнено: 3 из 3 по ГОСТ 34.11-2012 и 3 из 3 по SHA-256», «не подтверждено
 материалами: нет перечня исполняемых файлов и КС по ним».
