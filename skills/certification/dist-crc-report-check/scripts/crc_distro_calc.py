@@ -31,7 +31,12 @@ ROW = re.compile(r"^([0-9a-f]{64})  \./(.+)$")
 
 
 def run(cmd: list[str], cwd: str | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(
+            cmd, 127, "", f"{cmd[0]} не найден в PATH: sudo apt install rhash gostsum"
+        )
 
 
 def tool_env() -> str:

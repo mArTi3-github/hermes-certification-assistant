@@ -64,7 +64,11 @@ metadata:
 ## Quick Reference
 
 ```bash
-# 0) шара VMware после перезагрузки ВМ не смонтирована — проверить и поднять
+# 0) rhash и gostsum в Ubuntu 26.04 не предустановлены (проверено: пакеты rhash 1.4.6,
+#    gostsum 3.0.2 есть в universe) — ставить оба: сверка идёт по двум алгоритмам
+sudo apt install -y rhash gostsum
+
+# 0') шара VMware после перезагрузки ВМ не смонтирована — проверить и поднять
 ls /mnt/hgfs/ || sudo vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other
 
 S=~/.hermes/profiles/<профиль>/skills/certification/dist-crc-report-check/scripts
