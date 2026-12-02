@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-02 — src-sast: новый скилл статического анализа по САО.1 (ядро + адаптер CodeQL); attack-surface-analysis: ссылка на src-sast; profile-contribution: первая категория и первый скилл в ней (mArTi3-github)
+
 ## 1.43.0 — 2026-12-02
 
 - 2026-12-02 — ssdlc/rbpo-regulation-revision: новый скилл — правка регламентов РБПО по замечаниям проверяющих; новая категория ssdlc в политике публикации; profile-contribution 1.32.1: ssdlc в правилах публикации и выбора категории (mArTi3-github)
