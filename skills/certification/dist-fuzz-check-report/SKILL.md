@@ -1,7 +1,7 @@
 ---
 name: dist-fuzz-check-report
 description: Проверка материалов фаззинг-тестирования по Методике ВУ.
-version: 1.0.2
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
