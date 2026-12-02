@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-02 — dist-crc-report-check 1.0.3: перенос результатов на vmhgfs, цена rhash -c и смена сборки дистрибутива между итерациями (Hermes Colleague)
+
 ## 1.43.0 — 2026-12-02
 
 - 2026-12-02 — ssdlc/rbpo-regulation-revision: новый скилл — правка регламентов РБПО по замечаниям проверяющих; новая категория ssdlc в политике публикации; profile-contribution 1.32.1: ssdlc в правилах публикации и выбора категории (mArTi3-github)
