@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.44.0 — 2026-12-02
+
 - 2026-12-02 — src-sast: новый скилл статического анализа по САО.1 (ядро + адаптер CodeQL); attack-surface-analysis: ссылка на src-sast; profile-contribution: первая категория и первый скилл в ней (mArTi3-github)
 
 ## 1.43.0 — 2026-12-02
