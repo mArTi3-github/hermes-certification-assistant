@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-03 — src-sast: заметки ревизии — именование скиллов по классу проверки и перекрёстные ссылки при переименовании (mArTi3-github)
+
 ## 1.45.0 — 2026-12-03
 
 - 2026-12-03 — document-base 1.2.0: корпус НПА/ГОСТ/МД переехал в репозиторий — `docs/<скоуп>/<id>/<версия>.txt` (npa, gost, method), рядом `manifest.yaml` и `lexicon.yaml`; индекс `kb.db` не коммитится и собирается локально `kb reindex`, каталог текстов задаёт `KB_CORPUS=docs`; у версии появился `txt_sha256` (правка `.txt` в обход `kb add` ловится `kb check`), скан и битый текстовый слой в репозиторий не публикуются (`txt: ""`); kb.py: `KB_DB` для базы только для чтения, доля кириллицы как признак испорченного слоя, `kb get` по версии без текста отвечает явной ошибкой; опубликованы `references/sources.md` и скрипты сбора текстов `fetch_regulhub.py`/`parse_document_list.py`; корпус и манифест стали distribution-owned (`distribution_owned` + `sync.sh` копируют `docs/`, `manifest.yaml`, `lexicon.yaml`, `catalog.md`, `registry.yaml`), README, `document-analysis`, `corpus-methodologist` и docstring `kb.py` приведены к новой раскладке (spirit-moon-1)
