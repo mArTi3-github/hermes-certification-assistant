@@ -19,3 +19,10 @@ distribution_owned:
   - distribution.yaml
   - README.md
   - skills/
+  # Корпус базы kb: тексты документов, канон и производные. Индекс kb.db не копируется —
+  # он собирается получателем локально (`kb reindex`).
+  - docs/
+  - manifest.yaml
+  - lexicon.yaml
+  - catalog.md
+  - registry.yaml

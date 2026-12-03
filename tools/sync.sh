@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Приём обновлений из репозитория в живой профиль Hermes.
 #
-#   tools/sync.sh              # обновить скиллы, SOUL.md, README.md и манифест distribution.yaml
+#   tools/sync.sh              # обновить скиллы, SOUL.md, README.md, манифест distribution.yaml
+#                             # и корпус базы kb (docs/, manifest.yaml, lexicon.yaml, catalog.md, registry.yaml)
 #   tools/sync.sh --check      # только показать, что изменится (код 3 — есть непубликованное)
 #   tools/sync.sh --force      # перезаписать, даже если в профиле есть неопубликованные правки
 #   tools/sync.sh --config     # дополнительно перезаписать config.yaml
@@ -27,7 +28,7 @@ for arg in "$@"; do
     --prune)  PRUNE=1 ;;
     --check)  CHECK_ONLY=1 ;;
     --force)  FORCE=1 ;;
-    -h|--help) sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) printf 'неизвестный аргумент: %s\n' "$arg" >&2; exit 2 ;;
   esac
 done
@@ -126,6 +127,18 @@ else
   if [ -f "$PROFILE_DIR/distribution.yaml" ]; then cp -a "$PROFILE_DIR/distribution.yaml" "$BACKUP/distribution.yaml"; fi
 fi
 if [ -f "$PROFILE_DIR/README.md" ]; then cp -a "$PROFILE_DIR/README.md" "$BACKUP/README.md"; fi
+# корпус базы kb — distribution-owned целиком, как и манифест: правки идут через PR
+if [ -d "$PROFILE_DIR/docs" ]; then
+  mkdir -p "$BACKUP/docs"
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a "$PROFILE_DIR/docs/" "$BACKUP/docs/" || true
+  else
+    cp -a "$PROFILE_DIR/docs/." "$BACKUP/docs/" || true
+  fi
+fi
+for base_file in manifest.yaml lexicon.yaml catalog.md registry.yaml; do
+  if [ -f "$PROFILE_DIR/$base_file" ]; then cp -a "$PROFILE_DIR/$base_file" "$BACKUP/$base_file"; fi
+done
 if [ -f "$PROFILE_DIR/.sync-state.json" ]; then
   cp -a "$PROFILE_DIR/.sync-state.json" "$BACKUP/.sync-state.json"
 fi
@@ -153,6 +166,21 @@ else
 fi
 if [ -f "$REPO_DIR/SOUL.md" ]; then cp -a "$REPO_DIR/SOUL.md" "$PROFILE_DIR/SOUL.md"; fi
 if [ -f "$REPO_DIR/README.md" ]; then cp -a "$REPO_DIR/README.md" "$PROFILE_DIR/README.md"; fi
+
+# --- корпус базы kb: тексты, канон, производные ------------------------------
+# Индекс kb.db не копируется: он в .gitignore у репозитория и собирается на месте
+# (`kb reindex`), иначе он перезаписывал бы индекс, собранный получателем.
+if [ -d "$REPO_DIR/docs" ]; then
+  mkdir -p "$PROFILE_DIR/docs"
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a "$REPO_DIR/docs/" "$PROFILE_DIR/docs/"
+  else
+    cp -a "$REPO_DIR/docs/." "$PROFILE_DIR/docs/"
+  fi
+fi
+for base_file in manifest.yaml lexicon.yaml catalog.md registry.yaml; do
+  if [ -f "$REPO_DIR/$base_file" ]; then cp -a "$REPO_DIR/$base_file" "$PROFILE_DIR/$base_file"; fi
+done
 
 # --- манифест дистрибутива: версия профиля ----------------------------------
 # publish_check.py берёт версию из distribution.yaml профиля. Если манифест не обновлять,
