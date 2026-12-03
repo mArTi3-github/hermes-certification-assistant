@@ -1,0 +1,888 @@
+documents:
+  fsb-161-2026-04-22:
+    current_version: '2026-04-22'
+    date: '2026-04-22'
+    kind: приказ
+    number: '161'
+    org: ФСБ России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Порядка аккредитации центров государственной системы обнаружения, предупреждения
+      и ликвидации последствий компьютерных атак на информационные ресурсы Российской Федерации и Требований
+      к центрам государственной системы обнаружения, предупреждения и ликвидации последствий компьютерных
+      атак на информационные ресурсы Российской Федерации, а также к аккредитованным центрам
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 6b1612d2de76e98607fadb8f2faa8121dbc93652d220bb61c558010197836e02
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fsb-161-2026-04-22/2026-04-22.txt
+      txt_sha256: 989cbda5b5a2fa69b6a601ad2e911d9bfaa9b888e01b4226825651e297c4cc4e
+      version: '2026-04-22'
+  fsb-367-2018-07-24:
+    current_version: '2018-07-24'
+    date: '2018-07-24'
+    kind: приказ
+    number: '367'
+    org: ФСБ России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Перечня информации, представляемой в государственную систему обнаружения, предупреждения
+      и ликвидации последствий компьютерных атак на информационные ресурсы Российской Федерации и Порядка
+      представления информации в государственную систему обнаружения, предупреждения и ликвидации последствий
+      компьютерных атак на информационные ресурсы Российской Федерации
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 98744123dbeb96e2a1539ec3b25b55e73bbbbccb5a3e88590bc449e64723c06c
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/prikaz-367
+      text_extracted: true
+      txt: docs/npa/fsb-367-2018-07-24/2018-07-24.txt
+      txt_sha256: 98744123dbeb96e2a1539ec3b25b55e73bbbbccb5a3e88590bc449e64723c06c
+      version: '2018-07-24'
+  fsb-378-2014-07-10:
+    current_version: '2014-07-10'
+    date: '2014-07-10'
+    kind: приказ
+    number: '378'
+    org: ФСБ России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Состава и содержания организационных и технических мер по обеспечению безопасности
+      персональных данных при их обработке в информационных системах персональных данных с использованием
+      средств криптографической защиты информации, необходимых для выполнения установленных Правительством
+      Российской Федерации требований к защите персональных данных для каждого из уровней защищенности
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 2d789f3beb41535fa5d65ecdd1de35d53c14f20815cb8ac667ee44348ad510f0
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/prikaz-378
+      text_extracted: true
+      txt: docs/npa/fsb-378-2014-07-10/2014-07-10.txt
+      txt_sha256: 2d789f3beb41535fa5d65ecdd1de35d53c14f20815cb8ac667ee44348ad510f0
+      version: '2014-07-10'
+  fsb-524-2022-10-24:
+    current_version: '2022-10-24'
+    date: '2022-10-24'
+    kind: приказ
+    number: '524'
+    org: ФСБ России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении требований о защите информации, содержащейся в государственных информационных
+      системах, с использованием шифровальных (криптографических) средств
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 4727b34f6fec20fc1a4c5a26a9488d254c62849e516f8d5df445bbd97045e525
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/prikaz-524
+      text_extracted: true
+      txt: docs/npa/fsb-524-2022-10-24/2022-10-24.txt
+      txt_sha256: 4727b34f6fec20fc1a4c5a26a9488d254c62849e516f8d5df445bbd97045e525
+      version: '2022-10-24'
+  fsb-553-2025-12-26:
+    current_version: '2025-12-26'
+    date: '2025-12-26'
+    kind: приказ
+    number: '553'
+    org: ФСБ России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Порядка и Технических условий установки и эксплуатации средств, предназначенных
+      для обнаружения, предупреждения и ликвидации последствий компьютерных атак
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 6c1308941aece50bb9f27ab4c102d98ab6fb15c47dc18b7228feae48199078b8
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes (docx)
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fsb-553-2025-12-26/2025-12-26.txt
+      txt_sha256: 2564f54ee12bd3ce52964e78cd51804966eb04b6b48960feb68a438f81ac6a8a
+      version: '2025-12-26'
+  fsb-554-2025-12-26:
+    current_version: '2025-12-26'
+    date: '2025-12-26'
+    kind: приказ
+    number: '554'
+    org: ФСБ России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об установлении Требований к средствам, предназначенным для обнаружения, предупреждения и ликвидации
+      последствий компьютерных атак и реагирования на компьютерные инциденты
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: ecf72900cab4de4c5b50e83e693c104d60ee1d792d0d2828c410285c0658cf08
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes (docx)
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fsb-554-2025-12-26/2025-12-26.txt
+      txt_sha256: bd2edaed6ed2af1836d069a1f7d0840729a88ee5b9a68e3d813ea579fd489946
+      version: '2025-12-26'
+  fstec-117-2025-04-11:
+    current_version: '2026-05-08'
+    date: '2025-04-11'
+    kind: приказ
+    number: '117'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes:
+      - fstec-17-2013-02-11
+    scope: npa
+    status: действует
+    title: Об утверждении Требований о защите информации, содержащейся в государственных информационных
+      системах, иных информационных системах государственных органов, государственных унитарных предприятий,
+      государственных учреждений
+    versions:
+    - current: false
+      retrieved_at: '2026-12-01'
+      sha256: 92cadc2ba42ae923219f89d5b157618a923bfdee232eca0febbc5fd4bdc67e11
+      source:
+        note: Минюст 16.06.2025 № 82619; в силе с 01.03.2026; официальный PDF на pravo.gov.ru — скан (текст
+          не извлекается); у КонсультантПлюс есть ред. 08.05.2026 — проверить при сверке
+        type: pravo.ppt.ru (текст акта)
+        url: https://publication.pravo.gov.ru/document/0001202506170011
+      text_extracted: true
+      txt: docs/npa/fstec-117-2025-04-11/2025-04-11.txt
+      txt_sha256: 92cadc2ba42ae923219f89d5b157618a923bfdee232eca0febbc5fd4bdc67e11
+      version: '2025-04-11'
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 43d629a5159cb8c73911e8b72f7b52c7c2b81351a8e816fecbb6e2368c7d142a
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes (odt, ред. 08.05.2026)
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fstec-117-2025-04-11/2026-05-08.txt
+      txt_sha256: 97607154101ff974350ee9fc1f4aeb078419b86e1b434a52a0cb6ce66f5a101e
+      version: '2026-05-08'
+  fstec-17-2013-02-11:
+    current_version: '2017-12-25'
+    date: '2013-02-11'
+    kind: приказ
+    number: '17'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related:
+      - fstec-235-2017-12-21
+      superseded_by:
+      - fstec-117-2025-04-11
+      supersedes: []
+    scope: npa
+    status: утратил силу
+    title: Об утверждении Требований о защите информации, не составляющей государственную тайну, в государственных
+      информационных системах
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: be23ee653e775374a7d58a20cb5de4aa9eef8b7893416cdecd1c101d5999b194
+      source:
+        note: текст с изменениями (приказ ФСТЭК № 151 от 25.12.2017)
+        type: hub.zlonov.ru (копия)
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fstec-17-2013-02-11/2017-12-25.txt
+      txt_sha256: 26eb1649708cb9fda6305d1e39f3a9867a0d83b36815cf5ab3cc08bdf23c89d3
+      version: '2017-12-25'
+  fstec-21-2013-02-18:
+    current_version: '2013-02-18'
+    date: '2013-02-18'
+    kind: приказ
+    number: '21'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Состава и содержания организационных и технических мер по обеспечению безопасности
+      персональных данных при их обработке в информационных системах персональных данных
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 25cd8daab3a8f36c80bbab62daa156e9581dd002de5e1cd8c0f593477a0f42ac
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/prikaz-21
+      text_extracted: true
+      txt: docs/npa/fstec-21-2013-02-18/2013-02-18.txt
+      txt_sha256: 25cd8daab3a8f36c80bbab62daa156e9581dd002de5e1cd8c0f593477a0f42ac
+      version: '2013-02-18'
+  fstec-235-2017-12-21:
+    current_version: '2023-04-20'
+    date: '2017-12-21'
+    kind: приказ
+    number: '235'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related:
+      - fstec-17-2013-02-11
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Требований к созданию систем безопасности значимых объектов критической информационной
+      инфраструктуры Российской Федерации и обеспечению их функционирования
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 7292cd2ee62851fa3c657a46710764c69ba8d7895cd3bd8e6ff3b685317dabc7
+      source:
+        note: ред. от 20.04.2023 (приказ ФСТЭК № 69); официальная публикация pravo.gov.ru eoNumber 0001201802220016
+          — графическая копия без текста, сверять перед сдачей
+        type: hub.zlonov.ru (копия)
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fstec-235-2017-12-21/2023-04-20.txt
+      txt_sha256: 264fe893251689c45e956c7eea94e002e056dff008899b2d58f613b53c304ffa
+      version: '2023-04-20'
+  fstec-239-2017-12-25:
+    current_version: '2017-12-25'
+    date: '2017-12-25'
+    kind: приказ
+    number: '239'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Требований по обеспечению безопасности значимых объектов критической информационной
+      инфраструктуры Российской Федерации
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 46ae8f192599ac1e77c59c65f97fbf08a19e54ecb12e1d2c7c82d9bcc1924dad
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/prikaz-239
+      text_extracted: true
+      txt: docs/npa/fstec-239-2017-12-25/2017-12-25.txt
+      txt_sha256: 46ae8f192599ac1e77c59c65f97fbf08a19e54ecb12e1d2c7c82d9bcc1924dad
+      version: '2017-12-25'
+  fstec-240-2023-12-01:
+    current_version: '2023-12-01'
+    date: '2023-12-01'
+    kind: порядок
+    number: '240'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Порядок проведения сертификации процессов безопасной разработки программного обеспечения средств
+      защиты информации
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 86eb0d12e23e07fa8fd8697db4f383e122d5f0993a31d1905bc8b4055b6498a1
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fstec-240-2023-12-01/2023-12-01.txt
+      txt_sha256: 284b2223526050cffdbe680ab92b7f776f5d6538a7150c32aa0ae8daf3b63dcc
+      version: '2023-12-01'
+  fstec-44-2023-03-07:
+    current_version: '2023-03-07'
+    date: '2023-03-07'
+    kind: требования
+    number: '44'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Требования по безопасности информации к многофункциональным межсетевым экранам уровня сети
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 3f774b246229a2cac682f6461ad1b657f8b22449bc5c434bdc27ba261c173735
+      source:
+        note: 'дата в тексте: от 7 марта 2023 г. № 44'
+        type: шара /mnt/hgfs/VM Hermes (odt)
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fstec-44-2023-03-07/2023-03-07.txt
+      txt_sha256: b22de2f5831facfceaddb0b98d60cf44598700cc3a6b03cc6edcab82dd5a204f
+      version: '2023-03-07'
+  fstec-55-2018-04-03:
+    current_version: '2018-04-03'
+    date: '2018-04-03'
+    kind: положение
+    number: '55'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Положение о системе сертификации средств защиты информации Утверждено приказом ФСТЭК России
+      от 3 апреля 2018 г. № 55
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 09e25347e3dff43cd870caecce92f528a0babe3aaf68db239e0c278916869a90
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fstec-55-2018-04-03/2018-04-03.txt
+      txt_sha256: bea500b7f26a7ac5bd8b67731c3275094e13702d81b8f3399f7b3e8939bf9570
+      version: '2018-04-03'
+  fstec-58-2025-02-26:
+    current_version: '2025-02-26'
+    date: '2025-02-26'
+    kind: требования
+    number: '58'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Требования по безопасности информации к средствам обнаружения и реагирования на уровне узла
+      УТВЕРЖДЕНЫ приказом ФСТЭК России от «26» февраля 2025 г. № 58
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 2c8ea1e2874899b0020c98ce893958ba954ab8234f0d0f880ac115e26d6174ce
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/npa/fstec-58-2025-02-26/2025-02-26.txt
+      txt_sha256: 3a78358302c6ab2fb0e9a0b61d6d2eba423d5ac98951814b44196e98298ce752
+      version: '2025-02-26'
+  fstec-76-2020-06-02:
+    current_version: '2020-06-02'
+    date: '2020-06-02'
+    kind: требования
+    number: '76'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Требования по безопасности информации, устанавливающие уровни доверия к средствам технической
+      защиты информации и средствам обеспечения безопасности информационных технологий. Утве
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 1bde89a5189b87ca981af20c54363e4195cf06efe92d2b2ea8744eb7a7cafa4e
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/prikaz-76
+      text_extracted: true
+      txt: docs/npa/fstec-76-2020-06-02/2020-06-02.txt
+      txt_sha256: 1bde89a5189b87ca981af20c54363e4195cf06efe92d2b2ea8744eb7a7cafa4e
+      version: '2020-06-02'
+  fstec-77-2021-04-29:
+    current_version: '2021-04-29'
+    date: '2021-04-29'
+    kind: приказ
+    number: '77'
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Порядка организации и проведения работ по аттестации объектов информатизации
+      на соответствие требованиям о защите информации ограниченного доступа, не составляющей государственную
+      тайну
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: e515020cc0017cd65b146b1b9045c8a555047546ac67a8be9e578e29c68aaba7
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/prikaz-fstec-77
+      text_extracted: true
+      txt: docs/npa/fstec-77-2021-04-29/2021-04-29.txt
+      txt_sha256: e515020cc0017cd65b146b1b9045c8a555047546ac67a8be9e578e29c68aaba7
+      version: '2021-04-29'
+  fstec-md-2021-02-05:
+    current_version: '2021-02-05'
+    date: '2021-02-05'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: МЕТОДИЧЕСКИЙ ДОКУМЕНТ МЕТОДИКА ОЦЕНКИ УГРОЗ БЕЗОПАСНОСТИ ИНФОРМАЦИИ Утвержден ФСТЭК России
+      5 февраля 2021 г
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: dfb473137de462f8c10fbbdccbea62bd136925e803e1c58aa6d4e790325c49b1
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/method/fstec-md-2021-02-05/2021-02-05.txt
+      txt_sha256: 21364e58f0b2c8ba5dabc3202597fd09567b8f25aa6b139a21a292b5938e6145
+      version: '2021-02-05'
+  fstec-md-2022-10-28:
+    current_version: '2022-10-28'
+    date: '2022-10-28'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: МЕТОДИЧЕСКИЙ ДОКУМЕНТ МЕТОДИКА ТЕСТИРОВАНИЯ ОБНОВЛЕНИЙ БЕЗОПАСНОСТИ ПРОГРАММНЫХ, ПРОГРАММНО-АППАРАТНЫХ
+      СРЕДСТВ Утвержден ФСТЭК России 28 октября 2022 г
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 18c03ea8d82ae3dd0ea51acf1f5786f6057a0dadc9a5d7a51bff354dd0747945
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/method/fstec-md-2022-10-28/2022-10-28.txt
+      txt_sha256: 4a335793aa595bdcc920ca61108883fa59bd4cf6aa9f6f00056928d7a197b3db
+      version: '2022-10-28'
+  fstec-md-2023-05-17:
+    current_version: '2023-05-17'
+    date: '2023-05-17'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: МЕТОДИЧЕСКИЙ ДОКУМЕНТ РУКОВОДСТВО ПО ОРГАНИЗАЦИИ ПРОЦЕССА УПРАВЛЕНИЯ УЯЗВИМОСТЯМИ В ОРГАНЕ
+      (ОРГАНИЗАЦИИ) Утвержден ФСТЭК России 17 мая 2023 г
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 7971f68cadf967f71faeef73438207b2f65679b7f7835eed77c6eaaa6f95eb5b
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: false
+      txt: ''
+      txt_sha256: ''
+      version: '2023-05-17'
+  fstec-md-2025-06-30:
+    current_version: '2025-06-30'
+    date: '2025-06-30'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: МЕТОДИЧЕСКИЙ ДОКУМЕНТ МЕТОДИКА ОЦЕНКИ УРОВНЯ КРИТИЧНОСТИ УЯЗВИМОСТЕЙ ПРОГРАММНЫХ, ПРОГРАММНО-АППАРАТНЫХ
+      СРЕДСТВ Утвержден ФСТЭК России 30 июня 2025 г
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: cd79ca1bcec327929203197ac2173399ae44860e47c10fa836967dad1b5139d5
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/method/fstec-md-2025-06-30/2025-06-30.txt
+      txt_sha256: 17c4296c6b72779164566e51fd7439698daab85d981f0fca6d676c67667d1fd1
+      version: '2025-06-30'
+  fstec-md-2025-11-11:
+    current_version: '2025-11-11'
+    date: '2025-11-11'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: МЕТОДИЧЕСКИЙ ДОКУМЕНТ МЕТОДИКА ОЦЕНКИ ПОКАЗАТЕЛЯ СОСТОЯНИЯ ТЕХНИЧЕСКОЙ ЗАЩИТЫ ИНФОРМАЦИИ В
+      ИНФОРМАЦИОННЫХ СИСТЕМАХ И ОБЕСПЕЧЕНИЯ БЕЗОПАСНОСТИ ЗНАЧИМЫХ ОБЪЕКТОВ КРИТИЧЕСКОЙ ИНФОРМАЦ
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 596e3cbd46d806a9a7b38166a86571bd1d046ffe8368972ae4ac7a803617c7a9
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/method/fstec-md-2025-11-11/2025-11-11.txt
+      txt_sha256: f2f340da78b9256d17bd786b8952e31d49d407c39dca43d977d7a436b9f3e5b0
+      version: '2025-11-11'
+  fstec-md-2025-11-25:
+    current_version: '2025-11-25'
+    date: '2025-11-25'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: МЕТОДИЧЕСКИЙ ДОКУМЕНТ МЕТОДИКА АНАЛИЗА ЗАЩИЩЕННОСТИ ИНФОРМАЦИОННЫХ СИСТЕМ Утвержден ФСТЭК России
+      25 ноября 2025 г
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: da00d08b31f3302c7dd4b229023dcd8faa464fc3a5d54009300361f7ecdbe578
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/method/fstec-md-2025-11-25/2025-11-25.txt
+      txt_sha256: ad2d37c6e9bc0987141591b28c517bde0ddd713d35f7d9c6752f2042f4100ef8
+      version: '2025-11-25'
+  fstec-md-2026-04-12:
+    current_version: '2026-04-12'
+    date: '2026-04-12'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: МЕТОДИЧЕСКИЙ ДОКУМЕНТ СОСТАВ И СОДЕРЖАНИЕ МЕРОПРИЯТИЙ И МЕР ПО ЗАЩИТЕ ИНФОРМАЦИИ, СОДЕРЖАЩЕЙСЯ
+      В ИНФОРМАЦИОННЫХ СИСТЕМАХ Утвержден ФСТЭК России 12 апреля 2026 г
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 9e0ea64cbf4c3ec45810e3efe3b548696528a5be99cb5b623a5ec8941ecdf07f
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/method/fstec-md-2026-04-12/2026-04-12.txt
+      txt_sha256: 503b706e0de2c701d8fe590258717c4dccbe8c3ea6356fd30b23f9eddac2bb27
+      version: '2026-04-12'
+  fstec-md-2026-05-12:
+    current_version: '2026-05-12'
+    date: '2026-05-12'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: Методика выявления уязвимостей и недекларированных возможностей в программном обеспечении
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: a77302b9191bafaeb13a80549b4699f726d219982f5bb60a789f6bbe49ff55c1
+      source:
+        note: выписка, не полный текст
+        type: шара /mnt/hgfs/VM Hermes (odt, выписка)
+        url: ''
+      text_extracted: true
+      txt: docs/method/fstec-md-2026-05-12/2026-05-12.txt
+      txt_sha256: bec1740a1bb61d340379ddcd700a599c3fd79caa6361939916a42c4c4c79e0d5
+      version: '2026-05-12'
+  fstec-md-2026-08-07:
+    current_version: '2026-08-07'
+    date: '2026-08-07'
+    kind: методический документ
+    number: б/н
+    org: ФСТЭК России
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: method
+    status: действует
+    title: МЕТОДИЧЕСКИЙ ДОКУМЕНТ МЕТОДИКА ОЦЕНКИ УРОВНЯ ЗРЕЛОСТИ ДЕЯТЕЛЬНОСТИ В ОБЛАСТИ ТЕХНИЧЕСКОЙ ЗАЩИТЫ
+      ИНФОРМАЦИИ В ИНФОРМАЦИОННЫХ СИСТЕМАХ И ОБЕСПЕЧЕНИЯ БЕЗОПАСНОСТИ ЗНАЧИМЫХ ОБЪЕКТОВ КР
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 47bdbe6b2305086c20b372cf20e6af376370394d4bef1d96c464fe54426af604
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/method/fstec-md-2026-08-07/2026-08-07.txt
+      txt_sha256: c2c80eb9d3eb9ae5f5f02b23cd1838279854646bf5826ea4c301f07ad6f86e0d
+      version: '2026-08-07'
+  gost-r-56545-2015:
+    current_version: '2015'
+    date: '2015'
+    kind: ГОСТ Р
+    number: 56545-2015
+    org: Росстандарт
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: gost
+    status: действует
+    title: Защита информации. Уязвимости информационных систем. Правила описания уязвимостей
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: c05c5a32c6f22f8140c68588324b489a9dbce374cd697ce8e1241693dd54d272
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/gost/gost-r-56545-2015/2015.txt
+      txt_sha256: e084e24150e38d41648a2100f7402bde02a50adef7a89d67b635bb803e8cd8f7
+      version: '2015'
+  gost-r-56546-2015:
+    current_version: '2015'
+    date: '2015'
+    kind: ГОСТ Р
+    number: 56546-2015
+    org: Росстандарт
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: gost
+    status: действует
+    title: Защита информации. Уязвимости информационных систем. Классификация уязвимостей информационных
+      систем
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: b9986cdf89019069234e07ed33da25725d6803e265c1230f902556571937bb86
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/gost/gost-r-56546-2015/2015.txt
+      txt_sha256: ef8a19c6eda399f218250016481d45bd24c62b5afc42375ed9d8ad66be22de89
+      version: '2015'
+  gost-r-56939-2024:
+    current_version: '2024-12-20'
+    date: '2024-12-20'
+    kind: ГОСТ Р
+    number: 56939-2024
+    org: Росстандарт
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: gost
+    status: действует
+    title: Защита информации. Разработка безопасного программного обеспечения. Общие требования
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 6dba6396000b1da8faababbf97b5acfec84ec7e764a42f364765f788cee2a465
+      source:
+        note: введён 20.12.2024, взамен ГОСТ Р 56939-2016
+        type: meganorm.ru (PDF с текстом)
+        url: ''
+      text_extracted: true
+      txt: docs/gost/gost-r-56939-2024/2024-12-20.txt
+      txt_sha256: 1cef9bedd12cdefba00259cf4c130dd9e44ae5c9021b7e7c7e88893265e0804f
+      version: '2024-12-20'
+  pp-1119-2012-11-01:
+    current_version: '2012-11-01'
+    date: '2012-11-01'
+    kind: постановление
+    number: '1119'
+    org: Правительство РФ
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении требований к защите персональных данных при их обработке в информационных системах
+      персональных данных
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: 66731cae87d7941a32ffefed696b9178a77ef02b45391e88d707be46ccacc9b5
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/pp-1119
+      text_extracted: true
+      txt: docs/npa/pp-1119-2012-11-01/2012-11-01.txt
+      txt_sha256: 66731cae87d7941a32ffefed696b9178a77ef02b45391e88d707be46ccacc9b5
+      version: '2012-11-01'
+  pp-127-2018-02-08:
+    current_version: '2018-02-08'
+    date: '2018-02-08'
+    kind: постановление
+    number: '127'
+    org: Правительство РФ
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: Об утверждении Правил категорирования объектов критической информационной инфраструктуры Российской
+      Федерации, а также перечня показателей критериев значимости объектов критической информационной
+      инфраструктуры Российской Федерации и их значений
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: c017204ab8c13b9fd53dcef19e6310a2b7c9b2eef3fdb6c268b1caa5af49cb75
+      source:
+        note: ''
+        type: regulhub.kaspersky.ru (PDF)
+        url: https://regulhub.kaspersky.ru/decree/pp-127
+      text_extracted: true
+      txt: docs/npa/pp-127-2018-02-08/2018-02-08.txt
+      txt_sha256: c017204ab8c13b9fd53dcef19e6310a2b7c9b2eef3fdb6c268b1caa5af49cb75
+      version: '2018-02-08'
+  up-1085-2004-08-16:
+    current_version: '2004-08-16'
+    date: '2004-08-16'
+    kind: указ
+    number: '1085'
+    org: Президент РФ
+    relations:
+      amended_by: []
+      related: []
+      superseded_by: []
+      supersedes: []
+    scope: npa
+    status: действует
+    title: УКАЗ ПРЕЗИДЕНТА РОССИЙСКОЙ ФЕДЕРАЦИИ от 16 августа 2004 года №1085 ВОПРОСЫ ФЕДЕРАЛЬНОЙ СЛУЖБЫ
+      ПО ТЕХНИЧЕСКОМУ И ЭКСПОРТНОМУ КОНТРОЛЮ
+    versions:
+    - current: true
+      retrieved_at: '2026-12-01'
+      sha256: aa56db21e3d5f4c3a196be17424921ffe17e0de5ac17a5535c8f2907468f1cf2
+      source:
+        note: ''
+        type: шара /mnt/hgfs/VM Hermes
+        url: ''
+      text_extracted: true
+      txt: docs/npa/up-1085-2004-08-16/2004-08-16.txt
+      txt_sha256: 24bcf9cdbc1b0ba88f7fec74d524906aa15ec59819767a46619915ec81273acc
+      version: '2004-08-16'
+version: 1

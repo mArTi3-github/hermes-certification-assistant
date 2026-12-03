@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-03 — document-base 1.2.0: корпус НПА/ГОСТ/МД переехал в репозиторий — `docs/<скоуп>/<id>/<версия>.txt` (npa, gost, method), рядом `manifest.yaml` и `lexicon.yaml`; индекс `kb.db` не коммитится и собирается локально `kb reindex`, каталог текстов задаёт `KB_CORPUS=docs`; у версии появился `txt_sha256` (правка `.txt` в обход `kb add` ловится `kb check`), скан и битый текстовый слой в репозиторий не публикуются (`txt: ""`); kb.py: `KB_DB` для базы только для чтения, доля кириллицы как признак испорченного слоя, `kb get` по версии без текста отвечает явной ошибкой; опубликованы `references/sources.md` и скрипты сбора текстов `fetch_regulhub.py`/`parse_document_list.py` (spirit-moon-1)
+
 ## 1.44.0 — 2026-12-02
 
 - 2026-12-02 — src-sast: новый скилл статического анализа по САО.1 (ядро + адаптер CodeQL); attack-surface-analysis: ссылка на src-sast; profile-contribution: первая категория и первый скилл в ней (mArTi3-github)
