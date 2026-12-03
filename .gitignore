@@ -72,3 +72,8 @@ __pycache__/
 /.backup/
 /.venv/
 
+
+# Индекс базы документов — пересобирается `kb reindex`, в git не нужен
+/kb.db
+/kb.db-wal
+/kb.db-shm

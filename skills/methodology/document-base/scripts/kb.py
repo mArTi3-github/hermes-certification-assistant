@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 """kb — единая база документов профиля hermes-certification-assistant.
 
-Канон: ~/work/kb/corpus + manifest.yaml. Проекция: ~/work/kb/kb.db (SQLite + FTS5),
+Канон: KB_ROOT/manifest.yaml + тексты в KB_CORPUS (в репозитории профиля — `docs/`,
+локальная база по умолчанию — `corpus/`). Проекция: `kb.db` рядом с базой (или KB_DB),
 пересобирается командой `kb reindex` из .txt и манифеста.
 """
 from __future__ import annotations
@@ -17,6 +18,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -28,8 +30,36 @@ import yaml
 
 KB_ROOT = Path(os.environ.get("KB_ROOT", str(Path.home() / "work" / "kb"))).expanduser()
 MANIFEST = KB_ROOT / "manifest.yaml"
-DB = KB_ROOT / "kb.db"
-CORPUS = KB_ROOT / "corpus"
+def _db_path() -> Path:
+    """Индекс: рядом с базой, если туда можно писать; иначе в кеше пользователя.
+
+    База документов может лежать на шаре только для чтения — тогда индекс
+    собирается локально (`kb reindex`) и запросы идут по нему.
+    """
+    explicit = os.environ.get("KB_DB")
+    if explicit:
+        return Path(explicit).expanduser()
+    if os.access(KB_ROOT, os.W_OK):
+        return KB_ROOT / "kb.db"
+    cache = Path.home() / ".cache" / "kb"
+    cache.mkdir(parents=True, exist_ok=True)
+    tag = hashlib.sha1(str(KB_ROOT).encode("utf-8")).hexdigest()[:12]
+    return cache / f"{tag}.db"
+
+
+DB = _db_path()
+def _corpus_dir() -> Path:
+    """Каталог с текстами документов: KB_CORPUS относительно KB_ROOT.
+
+    По умолчанию `corpus/`. В репозитории профиля корпус лежит в `docs/`
+    (`KB_CORPUS=docs`), чтобы документы были видны рядом с остальными файлами;
+    пустое значение означает «скоупы прямо в KB_ROOT».
+    """
+    rel = (os.environ.get("KB_CORPUS") or "corpus").strip().strip("/")
+    return KB_ROOT if rel in ("", ".") else KB_ROOT / rel
+
+
+CORPUS = _corpus_dir()
 
 SCOPES = ("npa", "gost", "method", "internal", "product")
 STATUSES = ("действует", "проект", "утратил силу", "не определён")
@@ -261,6 +291,18 @@ def clean_text(text: str) -> str:
     return re.sub(r"\n{4,}", "\n\n\n", joined)
 
 
+def text_quality(text: str) -> float:
+    """Доля кириллицы среди непробельных символов.
+
+    Битый ToUnicode в PDF даёт служебные символы вместо букв: у годных документов
+    показатель 79-96 %, у битых — ниже 1 %.
+    """
+    scrubbed = re.sub(r"\s", "", text)
+    if not scrubbed:
+        return 0.0
+    return len(re.findall(r"[А-Яа-яЁё]", text)) / len(scrubbed)
+
+
 def convert(src: Path, out_txt: Path) -> int:
     """Конвертирует документ в .txt. Возвращает длину извлечённого текста."""
     suffix = src.suffix.lower()
@@ -382,7 +424,8 @@ def split_big(chunks: list[dict], limit: int = 3000) -> list[dict]:
 
 def db_connect(create: bool = True) -> sqlite3.Connection:
     if not DB.exists() and not create:
-        die("нет kb.db — выполните `kb reindex`")
+        die(f"нет индекса ({DB}) — выполните `kb reindex` (для базы только для чтения "
+            f"он соберётся в ~/.cache/kb)")
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
     return conn
@@ -434,7 +477,7 @@ def index_doc(conn: sqlite3.Connection, doc_id: str, meta: dict) -> int:
         txt_rel = v.get("txt") or ""
         txt_path = KB_ROOT / txt_rel if txt_rel else None
         text = txt_path.read_text(encoding="utf-8", errors="replace") if txt_path and txt_path.exists() else ""
-        extracted = 1 if len(re.sub(r"\s", "", text)) >= 200 else 0
+        extracted = 1 if (len(re.sub(r"\s", "", text)) >= 200 and text_quality(text) >= 0.7) else 0
         conn.execute(
             "insert into versions values(?,?,?,?,?,?,?,?,?,?,?,?)",
             (doc_id, str(v.get("version", "")), v.get("file", ""), txt_rel, v.get("sha256", ""),
@@ -533,6 +576,9 @@ def cmd_add(args) -> int:
             if new:
                 meta[key] = str(new)
 
+    if not os.access(KB_ROOT, os.W_OK):
+        die(f"база {KB_ROOT} только для чтения: документы добавляются на машине-владельце, "
+            f"здесь доступен поиск после `kb reindex`")
     dest_dir = CORPUS / meta.get("scope", scope) / doc_id
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / f"{version}{src.suffix.lower()}"
@@ -540,17 +586,23 @@ def cmd_add(args) -> int:
         shutil.copy2(src, dest)
     txt = dest_dir / f"{version}.txt"
     extracted = convert(dest, txt)
+    raw = txt.read_text(encoding="utf-8", errors="replace") if txt.exists() else ""
+    quality = text_quality(raw)
+    if quality < 0.7 and extracted >= 200:
+        print(f"ВНИМАНИЕ: текст нечитаем (кириллицы {quality*100:.1f}%) — битый текстовый слой; "
+              f"документ сохранён, но в индекс не пойдёт. Нужен OCR или другой файл.", file=sys.stderr)
 
     entry = {
         "version": version,
         "file": str(dest.relative_to(KB_ROOT)),
         "txt": str(txt.relative_to(KB_ROOT)),
         "sha256": sha256(dest),
+        "txt_sha256": sha256(txt) if txt.exists() else "",
         "retrieved_at": args.retrieved or today(),
         "source": {"type": args.source_type or "manual",
                    "url": args.source_url or "", "note": args.note or ""},
         "current": True,
-        "text_extracted": bool(extracted >= 200),
+        "text_extracted": bool(extracted >= 200 and quality >= 0.7),
     }
     versions = [v for v in meta["versions"] if str(v.get("version")) != version]
     for v in versions:
@@ -800,6 +852,8 @@ def cmd_get(args) -> int:
     entry = next((v for v in meta["versions"] if str(v["version"]) == str(version)), None)
     if not entry:
         die(f"нет версии {version}; есть: {', '.join(str(v['version']) for v in meta['versions'])}")
+    if not entry.get("txt"):
+        die(f"{args.doc_id}@{version}: текста нет (скан или битый текстовый слой) — цитировать нечего")
     txt = KB_ROOT / entry.get("txt", "")
     if not txt.exists():
         die(f"нет файла текста: {txt}")
@@ -949,13 +1003,21 @@ def cmd_check(args) -> int:
             f = KB_ROOT / (v.get("file") or "")
             t = KB_ROOT / (v.get("txt") or "")
             tag = f"{doc_id}@{v.get('version')}"
-            if not f.exists():
-                problems.append(f"{tag}: нет файла {f}")
+            # `file` может отсутствовать: в опубликованной базе лежат только .txt,
+            # исходный PDF/DOCX остаётся на машине-владельце.
+            if v.get("file"):
+                if not f.exists():
+                    problems.append(f"{tag}: нет файла {f}")
+                    continue
+                if v.get("sha256") and sha256(f) != v["sha256"]:
+                    problems.append(f"{tag}: файл изменён после добавления (hash не совпадает)")
+            if not v.get("txt"):
+                problems.append(f"{tag}: текста нет (скан или битый текстовый слой) — цитировать нельзя")
                 continue
-            if v.get("sha256") and sha256(f) != v["sha256"]:
-                problems.append(f"{tag}: файл изменён после добавления (hash не совпадает)")
             if not t.exists():
                 problems.append(f"{tag}: нет .txt")
+            elif v.get("txt_sha256") and sha256(t) != v["txt_sha256"]:
+                problems.append(f"{tag}: .txt изменён в обход kb (hash не совпадает)")
             elif not v.get("text_extracted", True):
                 problems.append(f"{tag}: текст не извлечён (скан) — цитировать нельзя")
     conn = db_connect(create=False) if DB.exists() else None
@@ -1177,9 +1239,9 @@ def cmd_serve(args) -> None:  # noqa: C901
                 return self._json({"rows": rows})
             return self._json({"rows": payload})
 
-        def log_message(self, fmt, *a):
+        def log_message(self, format, *a):  # noqa: A002
             if args.verbose:
-                sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % a))
+                sys.stderr.write("%s - %s\n" % (self.address_string(), format % a))
 
     def _total_docs(qs, scopes="all") -> int:
         manifest = load_manifest()
@@ -1329,7 +1391,7 @@ def cmd_pull(args) -> None:
     meta = data["meta"]
     doc_id = args.doc_id
     scope = meta.get("scope", "npa")
-    dest = KB_ROOT / "corpus" / scope / doc_id
+    dest = CORPUS / scope / doc_id
     dest.mkdir(parents=True, exist_ok=True)
     bad = []
     for name, item in (data.get("files") or {}).items():
@@ -1350,7 +1412,7 @@ def cmd_pull(args) -> None:
     for v in entry["versions"]:
         rel = v.get("txt")
         if rel:
-            v["txt"] = str(Path("corpus") / scope / doc_id / Path(rel).name)
+            v["txt"] = str(CORPUS.relative_to(KB_ROOT) / scope / doc_id / Path(rel).name)
         if v.get("file"):
             v.pop("file", None)  # исходный pdf не выгружается
     entry.setdefault("sources", [])
