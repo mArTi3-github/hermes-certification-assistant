@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-03 — dist-crc: переименован из dist-crc-report-check — скилл снимает КС дистрибутива, а не проверяет отчёт; из текста убрана «сверка/проверка», ссылка в `docs/dist-inst-check-report.md` обновлена на `dist-crc` (Hermes Colleague)
+
 ## 1.44.0 — 2026-12-02
 
 - 2026-12-02 — src-sast: новый скилл статического анализа по САО.1 (ядро + адаптер CodeQL); attack-surface-analysis: ссылка на src-sast; profile-contribution: первая категория и первый скилл в ней (mArTi3-github)

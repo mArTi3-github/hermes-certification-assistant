@@ -230,5 +230,5 @@
 Скилл и его материалы: `skills/certification/dist-inst-check-report/`
 (`SKILL.md` — процедура и правила, `references/` — форматы отчётов `astra-int-check`,
 логи Deployer/salt, дампы и фильтр, скелеты отчётов).
-Парный скилл по контрольным суммам дистрибутива — DIST.CRC (скилл `dist-crc-*-check-report`
+Парный скилл по контрольным суммам дистрибутива — DIST.CRC (скилл `dist-crc`
 в профиле).
