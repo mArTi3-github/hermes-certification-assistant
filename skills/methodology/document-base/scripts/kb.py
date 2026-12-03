@@ -1,7 +1,8 @@
 #!/usr/bin/python3
 """kb — единая база документов профиля hermes-certification-assistant.
 
-Канон: ~/work/kb/corpus + manifest.yaml. Проекция: ~/work/kb/kb.db (SQLite + FTS5),
+Канон: manifest.yaml + каталог текстов (KB_CORPUS, по умолчанию corpus/, в репозитории docs/).
+Проекция: kb.db (SQLite + FTS5),
 пересобирается командой `kb reindex` из .txt и манифеста.
 """
 from __future__ import annotations
