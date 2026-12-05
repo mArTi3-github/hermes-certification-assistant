@@ -1,7 +1,7 @@
 ---
 name: profile-contribution
 description: "Публикация и скачивание обновлений профиля через агента."
-version: 1.35.0
+version: 1.36.0
 author: mArTi3-github
 license: MIT
 platforms: [linux, macos]
