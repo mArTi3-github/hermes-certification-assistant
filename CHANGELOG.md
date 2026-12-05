@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-05 — profile-contribution: запрос «синхронизируй с github» — вход, роль и критерий готовности; README — строка запроса; новый `references/tool-change-sandbox.md` — порядок проверки правки инструмента на песочнице, негативный контроль тестов и три грабли (mArTi3-github)
+
 ## 1.47.0 — 2026-12-05
 
 - 2026-12-05 — profile-contribution: план публикации против origin/main, холостой прогон не теряет конфликты (mArTi3-github)
