@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.49.0 — 2026-12-05
+
 - 2026-12-05 — profile-contribution 1.36.1: грабли одного цикла — правки README/publish.list остаются в stash, publish.sh --accept после мержа не выпускает релиз и не синхронизирует (mArTi3-github)
 
 ## 1.48.0 — 2026-12-05
