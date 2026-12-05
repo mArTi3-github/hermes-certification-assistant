@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.48.0 — 2026-12-05
+
 - 2026-12-05 — session-miss-mining: строка в README и явная политика публикации (`[publish]`) к скиллу из предыдущего PR (mArTi3-github)
 - 2026-12-05 — session-miss-mining: новый скилл — месячный разбор промахов агента по истории сессий (дайджесты из state.db, проверка отказов «документа нет» по catalog.md, журнал corrections.md, cron-задача 1-го числа); profile-contribution 1.36.0: сверка редакции loaded vs main перед выводом о пробеле в правилах (mArTi3-github)
 
