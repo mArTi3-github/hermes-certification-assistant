@@ -11,6 +11,8 @@
 # Мержа без --accept не бывает: участник останавливается на PR.
 # --dry-run ничего не публикует: fetch, publish_plan.py и skill_lint.py по копии опубликованного
 # набора скиллов профиля — без копирования в клон, коммита, ветки и PR; с --accept несовместим.
+# План в холостом прогоне считается против origin/<ветка>, как и в настоящем (клон выравнивается
+# contribute.sh): иначе на отстающем клоне конфликты находятся только в настоящем прогоне.
 set -euo pipefail
 
 REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -25,7 +27,7 @@ die() { printf '\n✖ %s\n' "$*" >&2; exit 1; }
 say() { printf '%s\n' "$*"; }
 
 usage() {
-  sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -55,13 +57,32 @@ if [ "$DRY_RUN" -eq 1 ]; then
   say ""
   say "▪ клон: $(git -C "$REPO_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null) @ $(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null)"
   git -C "$REPO_DIR" fetch -q origin || say "  ⚠ git fetch не удался — план считается по локальному состоянию клона"
+  # Сторона «main» берётся из апстрима, а не из рабочего дерева клона: настоящий прогон
+  # выравнивает клон (contribute.sh: switch + reset --hard origin/$BASE) и считает план уже
+  # по свежему main. На отстающем клоне план по рабочему дереву молча терял конфликты.
+  DRY_BRANCH="$(git -C "$REPO_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)"
+  [ "$DRY_BRANCH" = "HEAD" ] && DRY_BRANCH=main
+  DRY_UPSTREAM="origin/$DRY_BRANCH"
+  if git -C "$REPO_DIR" rev-parse -q --verify "$DRY_UPSTREAM^{commit}" >/dev/null 2>&1; then
+    DRY_COUNTS="$(git -C "$REPO_DIR" rev-list --left-right --count "HEAD...$DRY_UPSTREAM" 2>/dev/null || echo "0 0")"
+    DRY_AHEAD="$(printf '%s' "$DRY_COUNTS" | awk '{print $1}')"
+    DRY_UP="$(printf '%s' "$DRY_COUNTS" | awk '{print $2}')"
+    if [ "${DRY_AHEAD:-0}" -ne 0 ] || [ "${DRY_UP:-0}" -ne 0 ]; then
+      say "  ⚠ клон и $DRY_UPSTREAM разошлись (${DRY_AHEAD:-0}↑/${DRY_UP:-0}↓): план считается против $DRY_UPSTREAM, а настоящий прогон выровняет клон по нему"
+    fi
+  else
+    say "  ⚠ ссылки $DRY_UPSTREAM нет — план считается по рабочему дереву клона (git fetch нужен)"
+    DRY_UPSTREAM=""
+  fi
   if [ -n "$(git -C "$REPO_DIR" status --porcelain 2>/dev/null)" ]; then
     say "  ⚠ в клоне есть незакоммиченное: настоящий прогон уберёт его в stash"
   fi
   say ""
   say "▪ план публикации (база — метка синхронизации профиля):"
   PLAN_RC=0
-  python3 "$REPO_DIR/tools/publish_plan.py" --profile "$PROFILE_DIR" --repo "$REPO_DIR" || PLAN_RC=$?
+  PY_UPSTREAM=()
+  [ -n "$DRY_UPSTREAM" ] && PY_UPSTREAM=(--upstream "$DRY_UPSTREAM")
+  python3 "$REPO_DIR/tools/publish_plan.py" --profile "$PROFILE_DIR" --repo "$REPO_DIR" "${PY_UPSTREAM[@]}" || PLAN_RC=$?
 
   # Линт идёт по копии опубликованного набора скиллов из профиля: настоящий прогон копирует
   # ровно это дерево в клон и линтует его, а линт по клону проверил бы апстрим, а не публикацию.
