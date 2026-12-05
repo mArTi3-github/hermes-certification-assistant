@@ -19,6 +19,7 @@ software-development/profile-contribution
 software-development/profile-audit
 software-development/skill-refine
 software-development/task-clarification
+autonomous-ai-agents/session-miss-mining
 
 # Явно локальные: не публикуются, даже если попадут в публикуемую категорию.
 [private]
