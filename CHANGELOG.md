@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.52.0 — 2026-12-08
+
 - 2026-12-08 — заметки куратора: session-miss-mining (границы анализа, встроенные ревизии), profile-contribution (accept.py и --prune) (mArTi3-github)
 
 ## 1.51.0 — 2026-12-08
