@@ -6,7 +6,7 @@
 Правило (rule_id), Описание правила (rule_name), Severity сканера (raw), Уровень SARIF,
 Строка конца, Ссылка на описание правила, Фрагмент кода`.
 
-Правила чтения и оформления унаследованы от `src-dep-report-check` (srcdep_lib), но здесь
+Правила чтения и оформления унаследованы от `src-dep-check-report` (srcdep_lib), но здесь
 нет ни NVD, ни диапазонов версий, ни статусов fp/na — это данные SAST, а не заимствованных
 компонентов. Требует openpyxl; в этом профиле — интерпретатор из
 `~/.hermes/tools/python-*/bin/python3`.
@@ -212,14 +212,17 @@ def find_header(rows):
     Возвращает (номер строки, список нормализованных ключей шапки) или (None, None).
     Синоним ищется как подстрока ключа: заголовки в выгрузках бывают вида
     «Правило (rule_id)» и «Описание правила (rule_name)».
+
+    Считаются **занятые колонки**, а не найденные поля: лист-выгрузка CSV в одной
+    ячейке содержит всю шапку одной строкой, и подстрочный поиск находил в ней три-четыре
+    поля, объявляя шапкой сам дамп. Такой лист шапкой не считается и уходит в разбор
+    `_csv_cells`, где строка разбирается по разделителю.
     """
     for rnum, row in rows[:10]:
         keys = [str(c).strip().lower() if c not in (None, "") else "" for c in row]
-        hit = 0
-        for syns in FIELDS.values():
-            if any(any(s in k for k in keys if k) for s in syns):
-                hit += 1
-        if hit >= 3:
+        if sum(1 for k in keys if k) < 3:
+            continue
+        if len(column_map(keys)) >= 3:
             return rnum, keys
     return None, None
 

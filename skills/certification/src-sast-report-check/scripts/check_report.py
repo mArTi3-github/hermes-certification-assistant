@@ -354,10 +354,11 @@ def main():
                               "kind": "fill", "field": f,
                               "current": f, "proposed": "необходимо заполнить"})
 
-    # лишних листов в документе быть не должно
-    for extra in (f"{src.stem}_filtered", "Изменения", "Журнал"):
-        if extra in wb.sheetnames:
-            del wb[extra]
+    # лишних листов в документе быть не должно: в результате остаётся только сам отчёт.
+    # Прочие листы исходной книги (выгрузка в одну колонку, «Полный отчёт») несут
+    # неотфильтрованные строки — читатель принимает их за часть результата.
+    for extra in [name for name in wb.sheetnames if name != sheet]:
+        del wb[extra]
 
     # оформление — для любого входа: ширины по полям, таблица, закрепление, тема
     tpl_style = L.style_output(ws, hnum, tpl) if tpl else ""
