@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -66,6 +67,36 @@ def api(slug: str, token: str, path: str) -> dict:
         return json.load(response)
 
 
+def push(repo: Path, slug: str, branch: str, token: str) -> subprocess.CompletedProcess:
+    """Push через GIT_ASKPASS: токен не попадает в argv (его видно в ps)."""
+    with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as handle:
+        handle.write(
+            "#!/bin/sh\n"
+            'case "$1" in *sername*) echo x-access-token ;; '
+            '*) printf \'%s\\n\' "$GIT_PUSH_TOKEN" ;; esac\n'
+        )
+        askpass = handle.name
+    os.chmod(askpass, 0o700)
+    env = {
+        **os.environ,
+        "GIT_ASKPASS": askpass,
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_PUSH_TOKEN": token,
+    }
+    try:
+        return subprocess.run(
+            [
+                "git", "-C", str(repo), "-c", "credential.helper=",
+                "push", f"https://github.com/{slug}.git", f"HEAD:{branch}",
+            ],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+    finally:
+        os.unlink(askpass)
+
+
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     timeout = 600
@@ -80,10 +111,7 @@ def main() -> int:
     token = find_token()
 
     sha = head_sha(repo)
-    url = f"https://x-access-token:{token}@github.com/{slug}.git"
-    pushed = subprocess.run(
-        ["git", "-C", str(repo), "push", url, f"HEAD:{branch}"], capture_output=True, text=True
-    )
+    pushed = push(repo, slug, branch, token)
     output = (pushed.stdout + pushed.stderr).replace(token, "***").strip()
     if output:
         print(output)
