@@ -8,7 +8,7 @@ platforms: [linux, macos]
 metadata:
   hermes:
     tags: [appsec, certification, fstec, attack-surface, static-analysis, fastapi, python, html-report]
-    related_skills: [codebase-inspection, stand-ftest]
+    related_skills: [codebase-inspection, stand-ftest, src-sast]
 ---
 
 # Определение поверхности атаки по исходным текстам
@@ -106,7 +106,7 @@ metadata:
 | Ситуация | Что добавить |
 |---|---|
 | 1M+ строк, граф нужен быстрее и глубже | `codebase-memory-mcp` как MCP-индекс (call graph, `trace_path`, Cypher) вместо AST-BFS; контракт JSON сохраняется |
-| Есть сборка, нужен настоящий taint | CodeQL CLI (`codeql database create/analyze`) |
+| Есть сборка, нужен настоящий taint | CodeQL CLI (`codeql database create/analyze`); полный прогон с перехватом сборки и сдача материалов по САО.1 — скилл `src-sast` |
 | C/C++/Java/JS без сборки | Joern CPG, см. `references/adapters.md` |
 | Другой веб-стек | адаптер извлечения маршрутов + тот же JSON-контракт |
 | Есть стенд | сверка статической поверхности с фактической (`ss`, OpenAPI, gRPC reflection) |

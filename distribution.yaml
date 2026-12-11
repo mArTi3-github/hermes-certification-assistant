@@ -1,5 +1,5 @@
 name: hermes-certification-assistant
-version: 1.41.0
+version: 1.52.0
 description: "Ассистент для сертификационной тестовой документации ФСТЭК (приказ № 76) на веб-СЗИ: E2E-прогоны по функциям безопасности, отчёт .docx со свидетельствами, сводка .md"
 hermes_requires: ">=0.12.0"
 author: "amaryan"
@@ -19,3 +19,10 @@ distribution_owned:
   - distribution.yaml
   - README.md
   - skills/
+  # Корпус базы kb: тексты документов, канон и производные. Индекс kb.db не копируется —
+  # он собирается получателем локально (`kb reindex`).
+  - docs/
+  - manifest.yaml
+  - lexicon.yaml
+  - catalog.md
+  - registry.yaml

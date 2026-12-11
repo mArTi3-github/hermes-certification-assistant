@@ -78,6 +78,19 @@ def env() -> dict:
     return dict(os.environ, BASE=str(BASE))
 
 
+def session(target: str, event: str) -> None:
+    """Отметка активной сессии цели (`targets/<T>/sessions.tsv`).
+
+    По ней плато считается по активному времени: пауза между волнами не должна
+    «доказывать» плато, иначе возобновлённая цель встаёт через минуту после старта.
+    """
+    path = BASE / "targets" / target / "sessions.tsv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(f"{event}\t{int(time.time())}\n")
+
+
 def run_mode(target: str, mode: str, seconds: int | None = None) -> int:
     logs = BASE / "targets" / target / "logs"
     logs.mkdir(parents=True, exist_ok=True)
@@ -86,8 +99,14 @@ def run_mode(target: str, mode: str, seconds: int | None = None) -> int:
     if seconds is not None:
         extra["MAX_TOTAL_TIME"] = str(seconds)
     started = time.time()
-    with open(logs / name, "w", encoding="utf-8") as handle:
-        code = subprocess.run([RUN, target, mode], env=extra, stdout=handle, stderr=subprocess.STDOUT).returncode
+    if mode == "fuzz":
+        session(target, "start")
+    try:
+        with open(logs / name, "w", encoding="utf-8") as handle:
+            code = subprocess.run([RUN, target, mode], env=extra, stdout=handle, stderr=subprocess.STDOUT).returncode
+    finally:
+        if mode == "fuzz":
+            session(target, "stop")
     if mode == "fuzz":
         spend(time.time() - started)
     return code

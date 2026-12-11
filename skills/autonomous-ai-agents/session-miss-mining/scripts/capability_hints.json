@@ -1,0 +1,26 @@
+{
+  "_comment": "Русские слова-маркеры по скиллам: описания части скиллов англоязычные, поэтому сверка «отказ x возможности» без словаря не работает. Порог — 3 разных токена, поэтому в наборах только различающие слова: «документ», «проверк», «пункт», «отчёт», «требован» стоят в описаниях половины скиллов и дают ложные совпадения (измерено 05.12.2026). Расширять при появлении новых доменов.",
+  "_generic": [
+    "hermes-agent", "hermes-agent-notes", "hermes-agent-skill-authoring", "interview",
+    "skill-refine", "task-clarification", "spike", "humanizer", "llm-wiki",
+    "session-miss-mining", "profile-audit", "profile-contribution", "codebase-inspection",
+    "simplify-code", "requesting-code-review", "obsidian", "github"
+  ],
+  "document-base": ["база", "нпа", "гост", "методич", "цитат", "каталог", "редакц", "kb", "манифест", "корпус", "дословн"],
+  "corpus-methodologist": ["корпус", "расхожден", "покрыт", "пробел", "матриц", "десятк", "смежн"],
+  "document-analysis": ["отзыв", "записк", "влияни", "проект", "приказ"],
+  "stand-ftest": ["стенд", "свидетельств", "прогон", "docx", "нумерац"],
+  "stand-ftest-check-report": ["прослежива", "замечан", "проверяющ", "глубин", "комплект"],
+  "prep-info-check-report": ["prep", "эксплуатацион", "администратор"],
+  "dist-fuzz": ["фаззинг", "fuzz", "харнесс", "jazzer", "libfuzzer", "краш"],
+  "dist-fuzz-check-report": ["fuzzer_stats", "plot_data", "краш", "методик"],
+  "dist-inst-check-report": ["deployer", "salt", "wireshark", "astra", "целостн"],
+  "dist-tst-check-report": ["junit", "coverage", "lcov", "failures", "модульн"],
+  "dist-crc": ["контрольн", "сумм", "стрибог", "gostsum", "crc"],
+  "src-dep-check-report": ["sbom", "vex", "purl", "severity", "заимствован"],
+  "src-sast": ["статическ", "codeql", "сао"],
+  "attack-surface-analysis": ["поверхност", "атак", "нарушител"],
+  "rbpo-regulation-revision": ["регламент", "рбпо", "56939", "руководств"],
+  "docx": ["docx", "word", "нумерац", "рисунк"],
+  "pdf": ["pdf", "скан"]
+}

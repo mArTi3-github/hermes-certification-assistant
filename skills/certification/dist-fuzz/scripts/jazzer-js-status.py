@@ -58,6 +58,35 @@ def read_seeds(target_dir: pathlib.Path) -> dict:
     return {"cov": max([int(m) for m in COV.findall(text)] or [0]), "ft": max([int(m) for m in FT.findall(text)] or [0])}
 
 
+def active_seconds(target_dir: pathlib.Path, since: float, now: float) -> tuple[float, bool]:
+    """Активное время цели после последнего прироста cov, по `sessions.tsv`.
+
+    Плато по стенным часам завышается паузой между волнами: цель, простоявшая сутки,
+    «доказывает» плато через минуту после старта. Считается пересечение сессий с
+    интервалом [since, now]; открытая сессия (`start` без `stop`) закрывается текущим
+    моментом. Файла нет — возвращаются стенные часы и признак «базы нет», чтобы это
+    было видно в статусе, а не выдавалось за активное время.
+    """
+    path = target_dir / "sessions.tsv"
+    if not path.exists():
+        return now - since, False
+    total, opened = 0.0, None
+    for line in path.read_text(errors="ignore").splitlines():
+        parts = line.split()
+        if len(parts) != 2 or not parts[1].isdigit():
+            continue
+        event, stamp = parts[0], float(parts[1])
+        if event == "start":
+            if opened is None:
+                opened = stamp
+        elif event == "stop" and opened is not None:
+            total += max(0.0, min(stamp, now) - max(opened, since))
+            opened = None
+    if opened is not None:
+        total += max(0.0, now - max(opened, since))
+    return total, True
+
+
 def main() -> None:
     events = []
     for status_log in sorted(BASE.glob("campaign-status*.log")):  # журналы ротируются при рестарте
@@ -87,6 +116,8 @@ def main() -> None:
             findings = json.loads((target_dir / "findings-summary.json").read_text())
         except (OSError, ValueError):
             findings = []
+        # плато — по активному времени (`sessions.tsv`), а не по стенным часам
+        active, has_sessions = active_seconds(target_dir, last_growth, now) if last_growth else (0.0, False)
         rows.append(
             {
                 "target": target,
@@ -99,20 +130,25 @@ def main() -> None:
                 "corpus": len(list((target_dir / "corpus").glob("*"))) if (target_dir / "corpus").exists() else 0,
                 "findings": len(findings),
                 "top_hits": max((f.get("hits", 0) for f in findings), default=0),
-                "plateau_h": round((now - last_growth) / 3600, 1) if last_growth else 0.0,
+                "plateau_h": f"{round(active / 3600, 1)}{'' if has_sessions else '*'}",
                 "spent": max((int(e["spent"]) for e in own), default=0),
+                "plateau_wall": has_sessions is False,
             }
         )
 
-    head = "| Цель | cov | seeds | × | ft | исполнений | exec/s | корпус | находок | top hits | плато, ч | бюджет, с |"
+    head = "| Цель | cov | seeds | × | ft | исполнений | exec/s | корпус | находок | top hits | плато, ч (активное) | бюджет, с |"
     sep = "|---" * 12 + "|"
     lines = [head, sep]
     for row in rows:
         lines.append(
             "| {target} | {cov} | {seeds_cov} | {ratio} | {ft} | {units} | {exec_s} | {corpus} | {findings} | {top_hits} | {plateau_h} | {spent} |".format(**row)
         )
+    wall = [row["target"] for row in rows if row["plateau_wall"]]
+    notes = ([f"`*` — у цели нет `sessions.tsv`, плато посчитано по стенным часам: "
+              f"{', '.join(wall)} (пауза между волнами входит в отсчёт)"] if wall else [])
     text = "\n".join(
-        [f"# Статус кампании — {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(now))}", "", f"Волна завершена: {'да' if finished else 'нет'}", ""] + lines
+        [f"# Статус кампании — {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(now))}", "",
+         f"Волна завершена: {'да' if finished else 'нет'}", *notes, ""] + lines
     ) + "\n"
     (BASE / "status.md").write_text(text, encoding="utf-8")
     (BASE / "status.json").write_text(json.dumps({"generated": now, "finished": finished, "targets": rows}, indent=2, ensure_ascii=False), encoding="utf-8")

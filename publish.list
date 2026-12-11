@@ -9,7 +9,7 @@
 # Штатные скиллы Hermes (bundled) здесь не упоминаются: они приезжают сами.
 
 [defaults]
-publish_categories: certification, methodology
+publish_categories: certification, methodology, ssdlc
 
 # Явные исключения: публикуются, хотя их категория не в списке по умолчанию.
 [publish]
@@ -19,6 +19,7 @@ software-development/profile-contribution
 software-development/profile-audit
 software-development/skill-refine
 software-development/task-clarification
+autonomous-ai-agents/session-miss-mining
 
 # Явно локальные: не публикуются, даже если попадут в публикуемую категорию.
 [private]

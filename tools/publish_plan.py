@@ -4,6 +4,7 @@
     python3 tools/publish_plan.py                  # только показать план
     python3 tools/publish_plan.py --apply          # разложить результат в рабочий клон
     python3 tools/publish_plan.py --json           # машинный вывод
+    python3 tools/publish_plan.py --upstream origin/main   # план против апстрима, а не рабочего клона
 
 Зачем: до этой правки `contribute.sh` копировал каталог скилла из профиля поверх клона
 целиком (`rsync --delete`). Если профиль отстал от `main`, такой PR молча удалял чужие
@@ -112,12 +113,31 @@ def merge3(ours: bytes, base: bytes, theirs: bytes) -> tuple[bytes, bool]:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def plan_skill(repo: Path, profile: Path, rel: str, commit: str | None) -> dict:
-    """План по одному скиллу. merged — содержимое слияний, в JSON не попадает."""
+def plan_skill(repo: Path, profile: Path, rel: str, commit: str | None,
+               upstream_ref: str | None = None) -> dict:
+    """План по одному скиллу. merged — содержимое слияний, в JSON не попадает.
+
+    `upstream_ref` — коммит или ссылка апстрима (обычно `origin/main`), из которого берётся
+    сторона «main». Без него она читается из рабочего дерева клона: это верно только тогда,
+    когда клон уже выровнен по апстриму (`contribute.sh` делает это перед планом), а в холостом
+    прогоне на отстающем клоне даёт заниженный план — `theirs` совпадает с базой, и конфликт
+    «появляется» только в настоящем прогоне.
+    """
     repo_skill = repo / "skills" / rel
     profile_skill = profile / "skills" / rel
     ours = sync_state.tree_files(profile_skill)
-    theirs = sync_state.tree_files(repo_skill)
+    theirs = blob_tree(repo, upstream_ref, rel) if upstream_ref else None
+    if theirs is None:
+        theirs = sync_state.tree_files(repo_skill)
+        upstream_ref = None
+
+    def theirs_bytes(path: str) -> bytes:
+        if upstream_ref:
+            code, raw = git(repo, "show", f"{upstream_ref}:skills/{rel}/{path}")
+            if code == 0:
+                return raw
+        target = repo_skill / path
+        return target.read_bytes() if target.is_file() else b""
     base = blob_tree(repo, commit, rel)
     merged: dict[str, bytes] = {}
     ops: list[dict] = []
@@ -147,7 +167,7 @@ def plan_skill(repo: Path, profile: Path, rel: str, commit: str | None) -> dict:
         code, base_raw = git(repo, "show", f"{commit}:skills/{rel}/{path}")
         content, bad = merge3((profile_skill / path).read_bytes(),
                               base_raw if code == 0 else b"",
-                              (repo_skill / path).read_bytes())
+                              theirs_bytes(path))
         if bad:
             conflicts.append(path)
         else:
@@ -200,6 +220,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--profile", help="каталог профиля (по умолчанию активный)")
     parser.add_argument("--repo", default=str(ROOT), help="клон репозитория")
     parser.add_argument("--apply", action="store_true", help="разложить план в рабочий клон")
+    parser.add_argument("--upstream",
+                        help="ссылка апстрима для стороны «main» (например origin/main); "
+                             "по умолчанию — рабочее дерево клона")
     parser.add_argument("--json", action="store_true", help="машинный вывод")
     parser.add_argument("--quiet", action="store_true", help="только скиллы с действиями")
     args = parser.parse_args(argv)
@@ -210,6 +233,26 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write(f"не найден профиль: {profile}\n")
         return 2
 
+    upstream = args.upstream
+    upstream_commit = None
+    if upstream:
+        code, out = git(repo, "rev-parse", "-q", "--verify", f"{upstream}^{{commit}}")
+        if code != 0:
+            sys.stderr.write(f"не найдена ссылка апстрима: {upstream} "
+                             f"(нужен git fetch; план без неё считается по рабочему клону)\n")
+            upstream = None
+        else:
+            upstream_commit = out.decode().strip()
+            if args.apply:
+                code, _ = git(repo, "diff", "--quiet", upstream_commit, "--", "skills")
+                if code != 0:
+                    sys.stderr.write(
+                        f"рабочий клон расходится с {upstream} в skills/ — --apply писал бы план "
+                        f"поверх устаревшего дерева.\n"
+                        f"Выровняйте клон: git -C {repo} switch main && "
+                        f"git -C {repo} reset --hard {upstream}\n")
+                    return 2
+
     authored, _bundled = profile_authored(profile)
     published = classify(authored)["published"] | classify(scan(repo / "skills"))["published"]
 
@@ -217,7 +260,8 @@ def main(argv: list[str] | None = None) -> int:
     base_commit = (marker or {}).get("commit")
     base_known = bool(base_commit) and git(repo, "cat-file", "-e", f"{base_commit}^{{commit}}")[0] == 0
 
-    plans = [plan_skill(repo, profile, rel, base_commit if base_known else None)
+    plans = [plan_skill(repo, profile, rel, base_commit if base_known else None,
+                        upstream_commit)
              for rel in sorted(published)]
     conflicts = [p["skill"] for p in plans if p["action"] == "conflict"]
     todo = [p for p in plans if p["action"] != "equal"]
@@ -229,10 +273,19 @@ def main(argv: list[str] | None = None) -> int:
             "repo": str(repo),
             "base_commit": base_commit if base_known else None,
             "base_known": base_known,
+            "upstream": {"ref": upstream, "commit": upstream_commit} if upstream_commit else None,
             "plans": stripped,
             "conflicts": conflicts,
         }, ensure_ascii=False, indent=1))
     else:
+        if upstream_commit:
+            print(f"▪ апстрим: {upstream} @ {upstream_commit[:12]} — сторона «main» берётся "
+                  f"из него, рабочее дерево клона не участвует")
+        elif upstream:
+            print("▪ апстрим: ссылка не найдена — сторона «main» из рабочего дерева клона")
+        else:
+            print("▪ апстрим: рабочее дерево клона (выровнено ли оно по origin/… — проверьте "
+                  "`git status -sb`)")
         where = (f"{(base_commit or '')[:12]} (метка синхронизации)" if base_known
                  else "метки нет — публикуется как есть, без слияния")
         print(f"▪ база слияния: {where}")
