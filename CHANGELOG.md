@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-11 — dist-fuzz: шаблон сдаваемого комплекта (две папки — `internal/` и `for-reviewers/`), `templates/package/`, `scripts/seal-package.sh`, раздел «Завершение работы: стенд выключить»; references по JS/TS-кампании, внешней редакции, формулировкам и воспроизводимости чисел; README: колонки «Вход» и «Выход» во всех строках таблицы скиллов (mArTi3-github)
+
 ## 1.41.0 — 2026-11-30
 
 - 2026-11-30 — document-analysis: новый скилл разбора НПА, ГОСТ и методических документов в категории `methodology`; `publish.list` публикует `methodology/*` по умолчанию (spirit-moon-1)
