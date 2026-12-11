@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-11 — dist-fuzz: шаблон сдаваемого комплекта (две папки — `internal/` и `for-reviewers/`), `templates/package/`, `scripts/seal-package.sh`, раздел «Завершение работы: стенд выключить»; references по JS/TS-кампании, внешней редакции, формулировкам и воспроизводимости чисел; README: колонки «Вход» и «Выход» во всех строках таблицы скиллов (mArTi3-github)
+
 ## 1.52.0 — 2026-12-08
 
 - 2026-12-08 — заметки куратора: session-miss-mining (границы анализа, встроенные ревизии), profile-contribution (accept.py и --prune) (mArTi3-github)
