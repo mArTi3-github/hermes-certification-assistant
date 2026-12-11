@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.55.0 — 2026-12-11
+
 - 2026-12-11 — src-sast, corpus-methodologist, document-base, interview, skill-refine, profile-contribution: покрытие детекторов и протокол п.5.1-5.6, порядок действий по НПА, адрес цитаты в чате, ответ-отмена, оценка слияния, push через GIT_ASKPASS (mArTi3-github)
 
 ## 1.54.0 — 2026-12-11
