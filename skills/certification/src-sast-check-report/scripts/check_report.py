@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Этап 1 — правка отчёта SAST: `_filtered.xlsx` + HTML-отчёт с правками и журналом.
+"""Режим B — проверка и правка отчёта SAST: `_filtered.xlsx` + HTML-отчёт с правками и журналом.
 
 Что делает:
   1) читает csv/xlsx (кодировка, мойибаке, шапка по именам колонок, лист по объёму данных),
      убирает служебные строки `Column1…`, пустые строки и пустые хвостовые колонки;
   2) правит орфографию и лишние пробелы в «Комментарий» (без согласования, с записью в
      раздел «Внесённые правки»);
-  3) накладывает оформление образца на лист из csv (ширины, таблица со стилем, тема, шрифт),
-     а у xlsx оформление берётся из самого файла;
-  4) собирает HTML-отчёт: состав по сканерам, ошибки в полях, рекомендации к разметке, пустые
-     поля, внесённые правки, журнал.
+  3) накладывает оформление образца (ширины, таблица со стилем, тема, шрифт) — для любого входа;
+  4) собирает HTML-отчёт: состав, ошибки в полях, рекомендации к разметке, пустые поля,
+     внесённые правки, журнал.
 
-Вердикты, статусы, правила и фрагменты кода не переписываются и не удаляются — это авторские
-данные разметки. Рекомендации по вердикту — следующий этап (этап 2), здесь их нет.
+Понимает выгрузки PTAF (15 колонок), OakShield (10) и канонический XLSX по ГОСТ Р 71207-2024
+(9 колонок); незнакомые колонки (например `ID`) сохраняются на своих местах.
 
-    python3 check_report.py <отчёт.xlsx|.csv> [--outdir <шара>/src-sast-report-check]
+Вердикты, категории, правила, фрагменты кода и порядок строк не переписываются — это авторские
+данные разметки. Нормализация категорий по ГОСТ Р 71207-2024 не выполняется (этап 2): поэтому
+соответствие разметки словарю ГОСТ этим прогоном не подтверждается.
+
+    python3 check_report.py <отчёт.xlsx|.csv> [--outdir <шара>/src-sast-check-report]
 """
 from __future__ import annotations
 
@@ -190,17 +193,17 @@ def neutralise_query_tables(wb):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("source", nargs="?")
-    ap.add_argument("--outdir", default=None, help="каталог результата (по умолчанию src-sast-report-check)")
+    ap.add_argument("--outdir", default=None, help="каталог результата (по умолчанию src-sast-check-report)")
     ap.add_argument("--template", default=None,
                     help="образец оформления (xlsx); по умолчанию каталог «пример» рядом с отчётом")
     ap.add_argument("--workdir", default=None,
-                    help="где держать машиночитаемую спецификацию (по умолчанию ~/.cache/src-sast-report-check/work)")
+                    help="где держать машиночитаемую спецификацию (по умолчанию ~/.cache/src-sast-check-report/work)")
     a = ap.parse_args()
     if not a.source:
         sys.exit("укажите отчёт: check_report.py <файл.xlsx|.csv>")
 
     src = Path(a.source).expanduser().resolve()
-    outdir = Path(a.outdir).expanduser() if a.outdir else src.parent / "src-sast-report-check"
+    outdir = Path(a.outdir).expanduser() if a.outdir else src.parent / "src-sast-check-report"
     outdir.mkdir(parents=True, exist_ok=True)
     filtered = outdir / f"{src.stem}_filtered.xlsx"
     html_out = outdir / f"{src.stem}_recommendations.html"
@@ -392,7 +395,7 @@ def main():
             "issues": len(issues), "markup": len(markup), "typos": typos,
             "ts": datetime.now().strftime("%d.%m.%Y %H:%M")}
     workdir = (Path(a.workdir).expanduser() if a.workdir
-               else Path.home() / ".cache" / "src-sast-report-check" / "work")
+               else Path.home() / ".cache" / "src-sast-check-report" / "work")
     workdir.mkdir(parents=True, exist_ok=True)
     json_path = workdir / f"{src.stem}.json"
     payload = {"source": str(src), "filtered": str(filtered), "meta": meta, "items": items,
