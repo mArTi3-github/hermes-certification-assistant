@@ -1,7 +1,7 @@
 ---
 name: dist-fuzz
 description: Фаззинг компонента и сдача материалов по Методике ВУ
-version: 1.8.0
+version: 1.8.1
 author: Hermes Agent
 license: MIT
 platforms: [linux]

@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-15 — profile-contribution, dist-fuzz: дельта при открытом PR — пересборка ветки, force-with-lease с явным SHA, гейт политики PR, autodelete ветки; check-html-tables.py — --help печатает usage (mArTi3-github)
+
 ## 1.56.0 — 2026-12-15
 
 - 2026-12-15 — dist-fuzz, dist-fuzz-check-report, task-clarification: возобновление кампании по сохранённой обвязке с проверкой cov ±20 %, обёртки и драйвер в комплекте; плато п. 6 по покрытию, а не `time_wo_finds`; HTML-сводка покрытия из CSV и сверка таблиц отчёта; разделение публичной и внутренней версий; вопрос вместо догадки при нехватке данных (mArTi3-github)
