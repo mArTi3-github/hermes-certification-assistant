@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-15 — dist-fuzz, dist-fuzz-check-report, task-clarification: возобновление кампании по сохранённой обвязке с проверкой cov ±20 %, обёртки и драйвер в комплекте; плато п. 6 по покрытию, а не `time_wo_finds`; HTML-сводка покрытия из CSV и сверка таблиц отчёта; разделение публичной и внутренней версий; вопрос вместо догадки при нехватке данных (mArTi3-github)
+
 ## 1.55.0 — 2026-12-11
 
 - 2026-12-11 — src-sast, corpus-methodologist, document-base, interview, skill-refine, profile-contribution: покрытие детекторов и протокол п.5.1-5.6, порядок действий по НПА, адрес цитаты в чате, ответ-отмена, оценка слияния, push через GIT_ASKPASS (mArTi3-github)
