@@ -18,6 +18,9 @@ def tables(src):
 
 
 def main(paths):
+    if any(p in ("-h", "--help") for p in paths):
+        print(__doc__.strip())
+        return 0
     if not paths:
         print(__doc__.strip())
         return 2
