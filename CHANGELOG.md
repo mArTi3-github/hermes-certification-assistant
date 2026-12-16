@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-16 — новые скиллы compliance-cost-estimate, fstec-compliance-letter, explanatory-note-argumentation; document-base, document-analysis, corpus-methodologist — слияние с main (spirit-moon-1)
+
 ## 1.57.0 — 2026-12-15
 
 - 2026-12-15 — profile-contribution, dist-fuzz: дельта при открытом PR — пересборка ветки, force-with-lease с явным SHA, гейт политики PR, autodelete ветки; check-html-tables.py — --help печатает usage (mArTi3-github)
