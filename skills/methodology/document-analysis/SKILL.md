@@ -1,7 +1,7 @@
 ---
 name: document-analysis
 description: "Разбор НПА и ГОСТ: влияние на компанию и требования."
-version: 1.10.0
+version: 1.10.1
 author: mArTi3-github, Hermes Agent
 license: MIT
 platforms: [linux, macos]
