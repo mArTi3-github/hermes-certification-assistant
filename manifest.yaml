@@ -427,7 +427,8 @@ documents:
       supersedes: []
     scope: npa
     status: действует
-    title: Требования по безопасности информации к многофункциональным межсетевым экранам уровня сети (выписка)
+    title: Требования по безопасности информации к многофункциональным межсетевым экранам уровня сети
+      (выписка)
     versions:
     - current: true
       file: ''
@@ -481,7 +482,8 @@ documents:
       supersedes: []
     scope: npa
     status: действует
-    title: Требования по безопасности информации к средствам обнаружения и реагирования на уровне узла (выписка)
+    title: Требования по безопасности информации к средствам обнаружения и реагирования на уровне узла
+      (выписка)
     versions:
     - current: true
       file: ''
@@ -1569,4 +1571,422 @@ documents:
       txt: docs/npa/up-250-2022-05-01/2024-06-13.txt
       txt_sha256: bd371126a5b6d012f1f268e1c8c47f5d80b2b06586fdad950d28f9527f579bbd
       version: '2024-06-13'
+  nkcki-md-2026-07-08:
+    title: Исходные данные для определения типа компьютерной атаки
+    kind: методические рекомендации
+    org: НКЦКИ
+    number: б/н
+    date: '2026-07-08'
+    scope: method
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2026-07-08'
+      file: ''
+      txt: docs/method/nkcki-md-2026-07-08/2026-07-08.txt
+      sha256: 302fe8df11b0c3df6354f86fcd121a4aff4fff872eb7b0e8fb549d106ec98c76
+      txt_sha256: 302fe8df11b0c3df6354f86fcd121a4aff4fff872eb7b0e8fb549d106ec98c76
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (PDF)
+        url: ''
+        note: утв. НКЦКИ 08.07.2026 (по публикации cert.gov.ru и перечню mos.ru); в тексте даты нет
+      current: true
+      text_extracted: true
+    current_version: '2026-07-08'
+  nkcki-md-2018:
+    title: Методические рекомендации по проведению мероприятий по оценке степени защищенности от компьютерных
+      атак
+    kind: методические рекомендации
+    org: НКЦКИ
+    number: б/н
+    date: '2018'
+    scope: method
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2018'
+      file: ''
+      txt: docs/method/nkcki-md-2018/2018.txt
+      sha256: e7bd2786b9d5d3bb9d96e1cb0d8e450ddc4df376a1e6cca81cbb7aad42018bbd
+      txt_sha256: e7bd2786b9d5d3bb9d96e1cb0d8e450ddc4df376a1e6cca81cbb7aad42018bbd
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (PDF)
+        url: ''
+        note: дата утверждения в тексте отсутствует; 2018 — по упоминанию в материалах СОК-форума 2018
+      current: true
+      text_extracted: true
+    current_version: '2018'
+  nkcki-md-2020:
+    title: Методические рекомендации по разработке Плана реагирования на компьютерные инциденты и принятия
+      мер по ликвидации последствий компьютерных атак, проведенных в отношении значимых объектов критической
+      информационной инфраструктуры Российской Федерации
+    kind: методические рекомендации
+    org: НКЦКИ
+    number: б/н
+    date: '2020'
+    scope: method
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2020'
+      file: ''
+      txt: docs/method/nkcki-md-2020/2020.txt
+      sha256: f863619ba1cef6211c1ddd392154c528b5830a17db7e4872f3da610eecfb22bd
+      txt_sha256: f863619ba1cef6211c1ddd392154c528b5830a17db7e4872f3da610eecfb22bd
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (PDF)
+        url: ''
+        note: на титульном листе «Москва, 2020», точная дата не указана
+      current: true
+      text_extracted: true
+    current_version: '2020'
+  fsb-md-2016-12-24:
+    title: Методические рекомендации по созданию ведомственных и корпоративных центров государственной
+      системы обнаружения, предупреждения и ликвидации последствий компьютерных атак на информационные
+      ресурсы Российской Федерации
+    kind: методические рекомендации
+    org: ФСБ России
+    number: 149/2/7-200
+    date: '2016-12-24'
+    scope: method
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2016-12-24'
+      file: ''
+      txt: docs/method/fsb-md-2016-12-24/2016-12-24.txt
+      sha256: 4ca62ce4c4897aa1936924797638e2d7c572a87e67bef4391d76e447561f22fe
+      txt_sha256: 4ca62ce4c4897aa1936924797638e2d7c572a87e67bef4391d76e447561f22fe
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (PDF)
+        url: ''
+        note: номер и дата — по публичным ссылкам (ФСБ России от 24.12.2016 № 149/2/7-200); на титульном
+          листе «Москва, 2016»
+      current: true
+      text_extracted: true
+    current_version: '2016-12-24'
+  nkcki-md-2024-09-02:
+    title: Методические рекомендации по организации прямого взаимодействия с Национальным координационным
+      центром по компьютерным инцидентам
+    kind: методические рекомендации
+    org: НКЦКИ
+    number: б/н
+    date: '2024-09-02'
+    scope: method
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2024-09-02'
+      file: ''
+      txt: docs/method/nkcki-md-2024-09-02/2024-09-02.txt
+      sha256: 2016c1a489dfe5afe969f944c65ee7faa94eba356585275b6b1e474673586e58
+      txt_sha256: 2016c1a489dfe5afe969f944c65ee7faa94eba356585275b6b1e474673586e58
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (PDF)
+        url: ''
+        note: утв. НКЦКИ 02.09.2024 (по перечню mos.ru); в тексте даты нет
+      current: true
+      text_extracted: true
+    current_version: '2024-09-02'
+  nkcki-reglament-2025:
+    title: Регламент взаимодействия Национального координационного центра по компьютерным инцидентам и
+      [наименование ведомства/организации] при осуществлении информационного обмена в области обнаружения,
+      предупреждения и ликвидации последствий компьютерных атак
+    kind: регламент
+    org: НКЦКИ
+    number: б/н
+    date: '2025'
+    scope: method
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2025'
+      file: ''
+      txt: docs/method/nkcki-reglament-2025/2025.txt
+      sha256: bc05f3b3e3ce506fa58966c60179740d3e6b681b80300eb79e66d294e9108697
+      txt_sha256: bc05f3b3e3ce506fa58966c60179740d3e6b681b80300eb79e66d294e9108697
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (PDF)
+        url: ''
+        note: шаблон для центров ГосСОПКА; на титульном листе «Москва, 2025», точная дата не указана
+      current: true
+      text_extracted: true
+    current_version: '2025'
+  nkcki-reglament-2024-09-02:
+    title: Регламент взаимодействия Национального координационного центра по компьютерным инцидентам и
+      владельцев информационных ресурсов Российской Федерации при информировании Федеральной службы безопасности
+      Российской Федерации о компьютерных инцидентах, реагировании на компьютерные инциденты и принятии
+      мер по ликвидации последствий компьютерных атак
+    kind: регламент
+    org: НКЦКИ
+    number: 149/2/6-1000
+    date: '2024-09-02'
+    scope: method
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2024-09-02'
+      file: ''
+      txt: docs/method/nkcki-reglament-2024-09-02/2024-09-02.txt
+      sha256: e85e32c39e5c27c6fad5385bdc20ec0eb7da9600d553ce1ed248aca2397553d9
+      txt_sha256: e85e32c39e5c27c6fad5385bdc20ec0eb7da9600d553ce1ed248aca2397553d9
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (PDF)
+        url: ''
+        note: утв. НКЦКИ 02.09.2024 (по перечню mos.ru); номер по титульному листу
+      current: true
+      text_extracted: true
+    current_version: '2024-09-02'
+  fsb-564-1999-11-13:
+    title: Об утверждении Положений о системе сертификации средств защиты информации по требованиям безопасности
+      для сведений, составляющих государственную тайну, и о ее знаках соответствия
+    kind: приказ
+    org: ФСБ России
+    number: '564'
+    date: '1999-11-13'
+    scope: npa
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '1999-11-13'
+      file: ''
+      txt: docs/npa/fsb-564-1999-11-13/1999-11-13.txt
+      sha256: cb9a6a0e71aec320c9786113db2857f2351ac0efbe32cdc71275a2da92724293
+      txt_sha256: cb9a6a0e71aec320c9786113db2857f2351ac0efbe32cdc71275a2da92724293
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (docx, КонсультантПлюс)
+        url: ''
+        note: зарегистрирован Минюстом России 27.12.1999 № 2028
+      current: true
+      text_extracted: true
+    current_version: '1999-11-13'
+  fsb-77-2023-02-13:
+    title: Об утверждении порядка взаимодействия операторов с государственной системой обнаружения, предупреждения
+      и ликвидации последствий компьютерных атак на информационные ресурсы Российской Федерации, включая
+      информирование ФСБ России о компьютерных инцидентах, повлекших неправомерную передачу (предоставление,
+      распространение, доступ) персональных данных
+    kind: приказ
+    org: ФСБ России
+    number: '77'
+    date: '2023-02-13'
+    scope: npa
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2023-02-13'
+      file: ''
+      txt: docs/npa/fsb-77-2023-02-13/2023-02-13.txt
+      sha256: e2807384f04eaa4e83d67cc728a598564ea336f933c105a3743c1db66ef5430e
+      txt_sha256: e2807384f04eaa4e83d67cc728a598564ea336f933c105a3743c1db66ef5430e
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (скан, OCR tesseract)
+        url: ''
+        note: скан без текстового слоя, текст распознан (tesseract); зарегистрирован Минюстом России 20.02.2023
+          № 72404
+      current: true
+      text_extracted: true
+    current_version: '2023-02-13'
+  fsb-213-2023-05-11:
+    title: Об утверждении порядка осуществления мониторинга защищенности информационных ресурсов, принадлежащих
+      федеральным органам исполнительной власти, высшим исполнительным органам государственной власти
+      субъектов Российской Федерации, государственным фондам, государственным корпорациям (компаниям),
+      иным организациям, созданным на основании федеральных законов, стратегическим предприятиям, стратегическим
+      акционерным обществам и системообразующим организациям российской экономики, юридическим лицам,
+      являющимся субъектами критической информационной инфраструктуры Российской Федерации либо используемых
+      ими
+    kind: приказ
+    org: ФСБ России
+    number: '213'
+    date: '2023-05-11'
+    scope: npa
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2023-05-11'
+      file: ''
+      txt: docs/npa/fsb-213-2023-05-11/2023-05-11.txt
+      sha256: 7e559ad4287c397bd7995a3f48d824e9dd6848283bc5522e23b1fb217c9b4bea
+      txt_sha256: 7e559ad4287c397bd7995a3f48d824e9dd6848283bc5522e23b1fb217c9b4bea
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (скан, OCR tesseract)
+        url: ''
+        note: скан без текстового слоя, текст распознан (tesseract); зарегистрирован Минюстом России 02.06.2023
+          № 73701
+      current: true
+      text_extracted: true
+    current_version: '2023-05-11'
+  fsb-366-2018-07-24:
+    title: О Национальном координационном центре по компьютерным инцидентам
+    kind: приказ
+    org: ФСБ России
+    number: '366'
+    date: '2018-07-24'
+    scope: npa
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2018-07-24'
+      file: ''
+      txt: docs/npa/fsb-366-2018-07-24/2018-07-24.txt
+      sha256: 7a7a247fd1c3811963a71c8eba51f06818c59222f5542a9775208a7efc5cbc4d
+      txt_sha256: 7a7a247fd1c3811963a71c8eba51f06818c59222f5542a9775208a7efc5cbc4d
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (скан, OCR tesseract)
+        url: ''
+        note: скан без текстового слоя, текст распознан (tesseract); зарегистрирован Минюстом России 06.09.2018
+          № 52109; изменения приказом ФСБ России от 24.12.2025 № 540 в тексте не отражены
+      current: true
+      text_extracted: true
+    current_version: '2018-07-24'
+  fsb-546-2025-12-25:
+    title: Об утверждении Порядка обмена информацией о компьютерных атаках и компьютерных инцидентах между
+      субъектами критической информационной инфраструктуры Российской Федерации, между субъектами критической
+      информационной инфраструктуры Российской Федерации и уполномоченными органами иностранных государств,
+      международными, международными неправительственными организациями и иностранными организациями,
+      осуществляющими деятельность в области реагирования на компьютерные инциденты
+    kind: приказ
+    org: ФСБ России
+    number: '546'
+    date: '2025-12-25'
+    scope: npa
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2025-12-25'
+      file: ''
+      txt: docs/npa/fsb-546-2025-12-25/2025-12-25.txt
+      sha256: 2aa39fbabdf2b90792654132330746f5e6264a18b51c7ed98306d7cb9780b034
+      txt_sha256: 2aa39fbabdf2b90792654132330746f5e6264a18b51c7ed98306d7cb9780b034
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (скан, OCR tesseract)
+        url: ''
+        note: скан без текстового слоя, текст распознан (tesseract); зарегистрирован Минюстом России 30.12.2025
+          № 84870
+      current: true
+      text_extracted: true
+    current_version: '2025-12-25'
+  fsb-548-2025-12-25:
+    title: Об утверждении Порядка осуществления непрерывного взаимодействия субъектов критической информационной
+      инфраструктуры Российской Федерации, которым на праве собственности, аренды или ином законном основании
+      принадлежат значимые объекты критической информационной инфраструктуры Российской Федерации, а также
+      руководителей органов и организаций, на которых возложены обязанности, предусмотренные частью 4
+      статьи 9 Федерального закона от 26 июля 2017 г. № 187-ФЗ «О безопасности критической информационной
+      инфраструктуры Российской Федерации», с государственной системой обнаружения, предупреждения и ликвидации
+      последствий компьютерных атак на информационные ресурсы Российской Федерации
+    kind: приказ
+    org: ФСБ России
+    number: '548'
+    date: '2025-12-25'
+    scope: npa
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2025-12-25'
+      file: ''
+      txt: docs/npa/fsb-548-2025-12-25/2025-12-25.txt
+      sha256: cc1ab26aa34c392adfbadf4fcc75d296f863d38a14af6b3aa07f8d198a8dc432
+      txt_sha256: cc1ab26aa34c392adfbadf4fcc75d296f863d38a14af6b3aa07f8d198a8dc432
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (скан, OCR tesseract)
+        url: ''
+        note: скан без текстового слоя, текст распознан (tesseract); зарегистрирован Минюстом России 30.12.2025
+          № 84872
+      current: true
+      text_extracted: true
+    current_version: '2025-12-25'
+  mintsifry-114-2020-03-17:
+    title: Об утверждении Порядка и Технических условий установки и эксплуатации средств, предназначенных
+      для поиска признаков компьютерных атак в сетях электросвязи, используемых для организации взаимодействия
+      объектов критической информационной инфраструктуры Российской Федерации
+    kind: приказ
+    org: Минцифры России
+    number: '114'
+    date: '2020-03-17'
+    scope: npa
+    status: действует
+    relations:
+      amended_by: []
+      supersedes: []
+      superseded_by: []
+      related: []
+    versions:
+    - version: '2020-03-17'
+      file: ''
+      txt: docs/npa/mintsifry-114-2020-03-17/2020-03-17.txt
+      sha256: 41586add9238dfae75460d5b51422f9571342b5c580ef1bfe3db86c40220a5b0
+      txt_sha256: 41586add9238dfae75460d5b51422f9571342b5c580ef1bfe3db86c40220a5b0
+      retrieved_at: '2026-12-17'
+      source:
+        type: шара /mnt/hgfs/VM Hermes (скан, OCR tesseract)
+        url: ''
+        note: скан без текстового слоя, текст распознан (tesseract); зарегистрирован Минюстом России 25.06.2020
+          № 58753
+      current: true
+      text_extracted: true
+    current_version: '2020-03-17'
 version: 1
