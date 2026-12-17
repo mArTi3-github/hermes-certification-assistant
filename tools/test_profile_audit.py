@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Тесты сканера аудита профиля (skills/software-development/profile-audit).
+"""Тесты сканера аудита профиля (skills/service/profile-audit).
 
 Проверяют на синтетическом комплекте, что каждая проверка находит свой тип проблемы,
 не срабатывает на чистых материалах и что режим «инкрементально» уважает журнал сессий.
@@ -22,11 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def scanner_path() -> Path:
     """Сканер ищется в репозитории, а при локальной разработке — в профиле."""
-    local = ROOT / "skills/software-development/profile-audit/scripts/audit_scan.py"
+    local = ROOT / "skills/service/profile-audit/scripts/audit_scan.py"
     if local.is_file():
         return local
     for candidate in sorted((Path.home() / ".hermes/profiles").glob(
-            "*/skills/software-development/profile-audit/scripts/audit_scan.py")):
+            "*/skills/service/profile-audit/scripts/audit_scan.py")):
         return candidate
     raise SystemExit(f"не найден audit_scan.py: ни в {local}, ни в профилях ~/.hermes/profiles")
 
