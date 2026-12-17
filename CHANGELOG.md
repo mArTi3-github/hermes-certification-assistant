@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-17 — skills: раскладка output/, входы, вердикты и отчёты по разбору расхождений; README: подразделы скиллов (mArTi3-github)
+
 ## 1.59.0 — 2026-12-17
 
 - 2026-12-17 — profile-contribution: подъём version при правке куратора в references/ и сверка после sync (mArTi3-github)
