@@ -1,11 +1,11 @@
 ---
 name: hermes-agent-notes
 description: "Дополнения к hermes-agent: контекст, доступ, шаринг."
-version: 1.3.0
+version: 1.3.1
 metadata:
   hermes:
     tags: [hermes, context, compression, remote-access, profiles, team]
-    category: autonomous-ai-agents
+    category: service
     related_skills: [hermes-agent, profile-contribution]
 ---
 

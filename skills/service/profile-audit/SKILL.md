@@ -1,7 +1,7 @@
 ---
 name: profile-audit
 description: "Аудит противоречий в материалах профиля с вопросами."
-version: 1.2.0
+version: 1.2.1
 author: mArTi3-github, Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -44,7 +44,7 @@ metadata:
 | Тематический | «проверь только синхронизацию» | `... --topic 'синхрон\|sync'` |
 | Инкрементальный | после правок, перед PR | `... --mode incremental` |
 
-`$S` — каталог скилла: `~/.hermes/profiles/<профиль>/skills/software-development/profile-audit`.
+`$S` — каталог скилла: `~/.hermes/profiles/<профиль>/skills/service/profile-audit`.
 Сканер возвращает 0 (чисто), 1 (есть находки), 2 (не нашёл репозиторий или профиль).
 
 ## Память: отдельный слой, по запросу
