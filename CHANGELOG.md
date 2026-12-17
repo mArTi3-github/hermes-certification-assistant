@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.58.0 — 2026-12-17
+
 - 2026-12-16 — новый скилл explanatory-note-argumentation; document-base, document-analysis, corpus-methodologist — правки профиля после 1.52.0 (spirit-moon-1)
 
 ## 1.57.0 — 2026-12-15
