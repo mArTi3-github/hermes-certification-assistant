@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [fstek, certification, methodology, letters, docx, appsec]
     category: certification
-    related_skills: [docx, stand-ftest, task-clarification, document-analysis]
+    related_skills: [microsoft-office, stand-ftest, task-clarification, document-analysis]
 ---
 
 # Письма-обоснования к методикам ФСТЭК
@@ -121,8 +121,8 @@ metadata:
 адресатом и реквизиты: клонировать абзац-образец (`copy.deepcopy`) и подменять
 текст, а не создавать абзацы с нуля. Технические грабли (twips в `w:ind`, ширины
 `gridCol`, `cantSplit`/`tblHeader`, `keepNext` для подзаголовков) и проверка
-геометрии рендера через `pdftotext -bbox-layout` — в скилле `docx`, разделы
-Pitfalls и Converting to PDF.
+геометрии рендера через `pdftotext -bbox-layout` — в скилле `microsoft-office`,
+разделы Pitfalls и Converting to PDF.
 
 Порядок проверки перед сдачей: `docx_validate.py` → PDF-рендер → число страниц
 (`pdfinfo`) → текст в порядке документа (`docx_read_ordered.py`) → приложение

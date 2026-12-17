@@ -2,14 +2,14 @@
 name: compliance-cost-estimate
 description: "Смета затрат на требования НПА: модель + записка"
 version: 1.2.0
-author: Nous Research
+author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:
     tags: [смета, capex, opex, tco, кии, госсопка, нпа, xlsx, docx]
     category: certification
-    related_skills: [docx, xlsx, document-base, document-analysis, task-clarification]
+    related_skills: [microsoft-office, xlsx, document-base, document-analysis, task-clarification]
 ---
 
 # Смета затрат на выполнение требований НПА
@@ -74,9 +74,11 @@ metadata:
    пределами обязательного набора.
 6. **Сборка.** `build_xlsx.py` → книга на живых формулах; проверка формул
    (см. `xlsx`, раздел про вычислитель) → `model_values.json` → `build_md.py`
-   → `md_to_docx.py <src.md> <dst.docx> --font "Times New Roman"`
-   (аргументы позиционные, флага `--out` нет) + пост-обработка (см. `docx`) →
-   PDF → просмотр страниц.
+   → `.docx` из `out/<записка>.md` силами штатного `microsoft-office`
+   (`scripts/docx_create.py` / `docx_template.py`, `references/word.md`;
+   отдельного `md_to_docx.py` в профиле нет — он уходил со штатным `docx`)
+   + пост-обработка `src/fix_docx.py` (грабли правки DOCX — `microsoft-office`,
+   разделы Pitfalls и Converting to PDF) → PDF → просмотр страниц.
 7. **Сдача и честные границы.** В ответе: таблица итогов, 2–3 вывода о
    структуре затрат, ссылки `MEDIA:` на файлы и раздел «что честно не
    закрыто» — какие цены остались оценкой, что не удалось проверить и какой
@@ -233,7 +235,7 @@ work/<проект>/
 6. **Форсировать разрыв перед «что просим решить»** (в `fix_docx.py`
    необязательный аргумент — начало абзаца, перед которым ставится
    `page_break_before`), иначе нумерованный список решений переползает через
-   границу страницы серединой пункта — см. `docx`, раздел пост-обработки.
+   границу страницы серединой пункта — см. `microsoft-office`, `references/word.md`.
 
 ## Ловушки
 
