@@ -1,7 +1,7 @@
 ---
 name: src-dep-check-report
 description: "Проверка отчётов по уязвимостям заимствованных компонентов."
-version: 1.0.0
+version: 1.1.0
 author: mArTi3-github, Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -21,7 +21,7 @@ metadata:
 
 | Этап | Что делает | Выход в `src-dep-check-report` |
 |---|---|---|
-| 1. Правка отчёта | поиск файла, опись полей, удаление строк вне high/critical, орфография, сбор рекомендаций | `<имя>_filtered.xlsx` (промежуточный), `recommendations.html`; список пунктов для этапа 2 — в рабочем каталоге `~/.cache/src-dep-check-report/work/` |
+| 1. Правка отчёта | поиск файла, опись полей, удаление строк вне high/critical, орфография, сбор рекомендаций | `output/<имя>_filtered.xlsx` (промежуточный), `output/<имя>_recommendations.html/.json`; список пунктов для этапа 2 — в рабочем каталоге `~/.cache/src-dep-check-report/work/` |
 | 2. Генерация отчёта | применяет согласованные пункты рекомендаций к промежуточному файлу | `<имя>_итоговый.xlsx` |
 
 ## When to Use
@@ -33,6 +33,14 @@ metadata:
 - Просьба без файла: отчёт ищется в шаренной папке (этап 1, шаг 0), а не запрашивается сразу.
 - Не для: сборки SBOM и сведения списка CVE с деревом компонентов — здесь проверяется уже
   размеченный отчёт.
+
+## Входы
+
+- **Обязательно:** размеченный отчёт `.xlsx`/`.csv` с колонками `component`, `id`, `severity`,
+  `status`, `detail` (синонимы имён и кодировки распознаются); если файл не приложен — ищется
+  в шаренной папке.
+- **Опционально:** решения по пунктам рекомендаций (`--approve`, `--approve-all`, `--reject`);
+  образец оформления листа; ключ NVD API или офлайн-режим; флаги `--keep-all-levels`, `--no-nvd`.
 
 ## Железные правила
 
@@ -71,7 +79,7 @@ metadata:
 ## Этап 1 — правка отчёта
 
 ```bash
-python3 <скилл>/scripts/check_report.py <отчёт.xlsx> --outdir <шара>/src-dep-check-report
+python3 <скилл>/scripts/check_report.py <отчёт.xlsx> --outdir output
 ```
 
 Скрипт делает шаги 1–6 и печатает JSON со счётчиками; каждый шаг продублирован строкой журнала.
@@ -257,10 +265,10 @@ python3 <скилл>/scripts/check_report.py <отчёт.xlsx> --outdir <шар�
 ## Этап 2 — генерация отчёта
 
 ```bash
-python3 <скилл>/scripts/build_report.py <шара>/src-dep-check-report/<имя>_filtered.xlsx \
+python3 <скилл>/scripts/build_report.py output/<имя>_filtered.xlsx \
   --spec ~/.cache/src-dep-check-report/work/<имя отчёта>.json --approve 3,7,12
 # --approve-all — принять всё; --reject — отклонить отдельные номера
-# → <шара>/src-dep-check-report/<имя>_итоговый.xlsx
+# → output/<имя>_итоговый.xlsx
 ```
 
 Машиночитаемый список пунктов (`~/.cache/src-dep-check-report/work/<имя>.json`) — технический файл,

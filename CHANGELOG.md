@@ -1,11 +1,10 @@
 # Журнал изменений
 
-Формат: одна строка на PR. Владелец при релизе переносит накопленное из `## Unreleased`
-в раздел с версией и ставит тег.
-
-## Unreleased
+Формат: одна строка на PR. Владелец при релизе переносит накопленное из `## Unreleased
 
 - 2026-12-17 — README: раздел «Скиллы профиля» переписан в подразделы по скиллам (категория, вход, выход, алгоритм, пример промпта) (mArTi3-github)
+- 2026-12-17 — разбор расхождений в скиллах: attack-surface-analysis, dist-crc, dist-fuzz, dist-fuzz-check-report, dist-inst-check-report, dist-tst-check-report, prep-info-check-report, src-dep-check-report, src-sast, src-sast-check-report, stand-ftest, stand-ftest-check-report, document-analysis, explanatory-note-argumentation, rbpo-regulation-revision, interview, profile-audit, profile-contribution, skill-refine, hermes-agent-notes — раскладка output/, входы, вердикты, отчёты и имена файлов (mArTi3-github)
+
 ## 1.59.0 — 2026-12-17
 
 - 2026-12-17 — profile-contribution: подъём version при правке куратора в references/ и сверка после sync (mArTi3-github)

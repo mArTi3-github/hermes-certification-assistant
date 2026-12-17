@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """Контроль целостности сдаточных материалов перед отправкой.
 
-Проверяет каталог с отчётом и приложениями: zip-целостность DOCX, соответствие
-структуры DOCX исходному MD (число разделов и таблиц), дубли заголовков, ширину
-строк таблиц в MD, санитарность HTML, наличие устаревших чисел и посторонних
-файлов ("~$", ".tmp"). Печатает отчёт и код возврата 1, если что-то не так.
+Проверяет каталог с отчётом и приложениями (Markdown и автономный HTML):
+дубли заголовков, ширину строк таблиц в MD, санитарность HTML, наличие
+устаревших чисел и посторонних файлов ("~$", ".tmp"). Печатает отчёт и код
+возврата 1, если что-то не так.
 
 Примеры:
 
@@ -13,9 +13,6 @@
     python3 verify_deliverables.py output/ --marker "716" --marker "14 042" \\
         --stale "14 050 ответов" --stale "47 мс"
     python3 verify_deliverables.py output/ --json
-
-Зависимость python-docx опциональна: без неё структурная сверка DOCX
-пропускается, zip-целостность и MD/HTML проверяются всегда.
 """
 import argparse
 import hashlib
@@ -23,7 +20,6 @@ import json
 import os
 import re
 import sys
-import zipfile
 from collections import Counter
 
 
@@ -54,25 +50,6 @@ def md_outline(text):
         "tables": tables,
         "ragged_tables": bad,
         "unpaired_bold": text.count("**") % 2,
-    }
-
-
-def docx_outline(path):
-    try:
-        from docx import Document
-    except ImportError:
-        return {"skipped": "python-docx не установлен в этом интерпретаторе"}
-    doc = Document(path)
-    heads = [p.text.strip() for p in doc.paragraphs if p.style.name.startswith("Heading")]
-    empty_cells = sum(
-        1 for t in doc.tables for r in t.rows for c in r.cells if not c.text.strip()
-    )
-    return {
-        "headings": len(heads),
-        "duplicate_headings": [h for h, n in Counter(heads).items() if n > 1],
-        "tables": len(doc.tables),
-        "tables_without_body": [i + 1 for i, t in enumerate(doc.tables) if len(t.rows) < 2],
-        "empty_cells": empty_cells,
     }
 
 
@@ -107,7 +84,6 @@ def main():
     if jokes:
         errors.append("посторонние файлы: " + ", ".join(jokes))
 
-    md_struct = {}
     for name in files:
         path = os.path.join(root, name)
         info = {
@@ -115,24 +91,9 @@ def main():
             "mtime_ns": os.stat(path).st_mtime_ns,
             "sha256": sha256(path)[:16] + "…",
         }
-        if name.endswith(".docx"):
-            try:
-                with zipfile.ZipFile(path) as z:
-                    info["zip_broken"] = z.testzip()
-                    info["has_document_xml"] = "word/document.xml" in z.namelist()
-                if info["zip_broken"] or not info["has_document_xml"]:
-                    errors.append(f"{name}: битый zip или нет word/document.xml")
-                info.update(docx_outline(path))
-                if info.get("duplicate_headings"):
-                    errors.append(f"{name}: дубли заголовков {info['duplicate_headings']}")
-                if info.get("tables_without_body"):
-                    errors.append(f"{name}: таблицы без тела {info['tables_without_body']}")
-            except zipfile.BadZipFile:
-                errors.append(f"{name}: не открывается как zip")
-        elif name.endswith(".md"):
+        if name.endswith(".md"):
             text = open(path, encoding="utf-8").read()
             info.update(md_outline(text))
-            md_struct[name] = info
             if info["duplicate_headings"]:
                 errors.append(f"{name}: дубли заголовков {info['duplicate_headings']}")
             if info["ragged_tables"]:
@@ -156,20 +117,6 @@ def main():
                 errors.append(f"{name}: внешних ссылок {info['external_refs']}")
         report["files"][name] = info
 
-    # сверка DOCX с одноимённым MD: разделы и таблицы должны совпадать
-    for name, info in report["files"].items():
-        if not name.endswith(".docx") or "headings" not in info:
-            continue
-        stem = name[:-5]
-        src = md_struct.get(stem + ".md")
-        if not src:
-            continue
-        if (info["headings"], info["tables"]) != (src["headings"], src["tables"]):
-            errors.append(
-                f"{name}: структура не совпадает с {stem}.md "
-                f"(docx {info['headings']}/{info['tables']}, md {src['headings']}/{src['tables']})"
-            )
-
     report["errors"] = errors
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -178,7 +125,7 @@ def main():
         for name, info in report["files"].items():
             tail = ", ".join(
                 f"{k}={v}" for k, v in info.items()
-                if k in ("headings", "tables", "empty_cells", "html_tags", "external_refs")
+                if k in ("headings", "tables", "html_tags", "external_refs")
             )
             print(f"  {name:44} {info['size']:>8} байт  sha256={info['sha256']}  {tail}")
         print("\nзамечания:")
