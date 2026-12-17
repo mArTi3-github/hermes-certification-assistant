@@ -12,16 +12,14 @@
 ## Скиллы профиля
 
 Авторские скиллы — та часть профиля, которая несёт специфику работы. На каждый скилл ниже —
-отдельный подраздел: категория (тип задачи), вход, выход, алгоритм работы агента и пример
-промпта. Состав ведёт только этот перечень: сколько их, в тексте не пишется — набор меняется,
+отдельный подраздел: описание, вход, выход, алгоритм работы агента и пример промпта. Состав ведёт только этот перечень: сколько их, в тексте не пишется — набор меняется,
 и любое число в прозе стареет молча и переживает не одну правку. Всё остальное — штатный набор
 Hermes: он приезжает с установкой и обновляется вместе с Hermes (см. [Что внутри](#что-внутри)).
 
 **Навигация:**
 - **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis)
 - **SSDLC:** [`rbpo-regulation-revision`](#ssdlcrbpo-regulation-revision)
-- **Разработка:** [`profile-contribution`](#software-developmentprofile-contribution), [`profile-audit`](#software-developmentprofile-audit), [`skill-refine`](#software-developmentskill-refine), [`interview`](#software-developmentinterview), [`task-clarification`](#software-developmenttask-clarification)
-- **Агенты:** [`hermes-agent-notes`](#autonomous-ai-agentshermes-agent-notes), [`session-miss-mining`](#autonomous-ai-agentssession-miss-mining)
+- **Служебные:** [`profile-contribution`](#serviceprofile-contribution), [`profile-audit`](#serviceprofile-audit), [`skill-refine`](#serviceskill-refine), [`interview`](#serviceinterview), [`task-clarification`](#servicetask-clarification), [`hermes-agent-notes`](#servicehermes-agent-notes), [`session-miss-mining`](#servicesession-miss-mining)
 - **Методология:** [`document-analysis`](#methodologydocument-analysis), [`document-base`](#methodologydocument-base), [`corpus-methodologist`](#methodologycorpus-methodologist), [`explanatory-note-argumentation`](#methodologyexplanatory-note-argumentation)
 
 ## Сертификация
@@ -364,9 +362,9 @@ Hermes: он приезжает с установкой и обновляетс�
 **Пример промпта**
 > Проверяющие прислали замечание к регламенту <название, редакция>: «<дословная формулировка>». Найди пункт ГОСТ Р 56939-2024, из которого оно выросло, и подготовь дополнения в текст регламента; пришли разбор и `.docx` с вставками.
 
-## Разработка
+## Служебные
 
-### software-development/profile-contribution
+### service/profile-contribution
 
 **Описание**
 
@@ -393,7 +391,7 @@ Hermes: он приезжает с установкой и обновляетс�
 
 ---
 
-### software-development/profile-audit
+### service/profile-audit
 
 **Описание**
 
@@ -419,7 +417,7 @@ Hermes: он приезжает с установкой и обновляетс�
 
 ---
 
-### software-development/skill-refine
+### service/skill-refine
 
 **Описание**
 
@@ -445,7 +443,7 @@ Hermes: он приезжает с установкой и обновляетс�
 
 ---
 
-### software-development/interview
+### service/interview
 
 **Описание**
 
@@ -471,7 +469,7 @@ Hermes: он приезжает с установкой и обновляетс�
 
 ---
 
-### software-development/task-clarification
+### service/task-clarification
 
 **Описание**
 
@@ -495,9 +493,9 @@ Hermes: он приезжает с установкой и обновляетс�
 **Пример промпта**
 > Уточни задачу до начала работы: мне нужен <результат> по <материалам>, но детали я не задал. Собери бриф «понимаю так» и задай вопросы там, где возможны два прочтения.
 
-## Агенты
+---
 
-### autonomous-ai-agents/hermes-agent-notes
+### service/hermes-agent-notes
 
 **Описание**
 
@@ -523,7 +521,7 @@ Hermes: он приезжает с установкой и обновляетс�
 
 ---
 
-### autonomous-ai-agents/session-miss-mining
+### service/session-miss-mining
 
 **Описание**
 
@@ -717,7 +715,7 @@ python3 <клон>/tools/skill_lint.py
 ```
 
 Полный регламент — в скилле
-[`skills/software-development/profile-contribution`](skills/software-development/profile-contribution/SKILL.md):
+[`skills/service/profile-contribution`](skills/service/profile-contribution/SKILL.md):
 роли, железные правила, чек-лист ревью, разбор частых ошибок.
 
 ### Кто чем авторизуется
@@ -754,10 +752,9 @@ python3 <клон>/tools/skill_lint.py
 
 ```text
 [defaults]
-publish_categories: certification, methodology, ssdlc   # вся категория уезжает в репозиторий сама
+publish_categories: certification, service, methodology, ssdlc   # вся категория уезжает в репозиторий сама
 
-[publish]                           # публикуется, хотя категория не в списке по умолчанию
-software-development/profile-contribution
+[publish]                           # публикуется, хотя категория не в списке по умолчанию (сейчас пусто)
 ...
 
 [private]                           # не публикуется никогда (сейчас пусто)
@@ -766,8 +763,8 @@ software-development/profile-contribution
 Приоритет правил:
 
 1. `[private]` — скилл не публикуется ни при каких условиях.
-2. `[publish]` — публикуется, даже если его категория не в списке по умолчанию (общие для
-   команды скиллы: `hermes-agent-notes`, `profile-contribution`).
+2. `[publish]` — публикуется, даже если его категория не в списке по умолчанию (сейчас пусто:
+   служебные скиллы перешли в публикуемую категорию `service`).
 3. `[defaults] publish_categories` — все скиллы категории публикуются по умолчанию:
    новый `skills/certification/*` уходит в репозиторий без единой команды.
 4. Всё остальное — **локально**: в GitHub не попадает и коллегам не приезжает.
@@ -777,6 +774,7 @@ software-development/profile-contribution
 ```text
 skills/certification/                 процедуры сертификации — публикуются
 skills/certification/tools/           служебные скиллы команды — тоже публикуются
+skills/service/                       обслуживание и развитие профиля (публикация, аудит, вопросы) — публикуются
 skills/methodology/                   разбор НПА, ГОСТ, методик — публикуются
 skills/ssdlc/                         процессы РБПО по ГОСТ Р 56939-2024 — публикуются
 skills/<любая другая категория>/      локально, если не указано явно в [publish]
@@ -832,7 +830,7 @@ PR, который меняет в `distribution.yaml` строку `version:`, 
 
 | Что | Зачем | Где живёт |
 |---|---|---|
-| SSH-ключ | **основной способ у коллег**: push по `git@` от своего аккаунта, PR открывается вручную по ссылке `compare` | `~/.ssh/`, публичная часть — в GitHub-профиле; порядок — `skills/software-development/profile-contribution/references/github-publication.md`, раздел «Подключение коллеги к публикации» |
+| SSH-ключ | **основной способ у коллег**: push по `git@` от своего аккаунта, PR открывается вручную по ссылке `compare` | `~/.ssh/`, публичная часть — в GitHub-профиле; порядок — `skills/service/profile-contribution/references/github-publication.md`, раздел «Подключение коллеги к публикации» |
 | PAT (`GITHUB_TOKEN`) | **только владелец**: push по HTTPS и автоматическое создание PR | `~/.hermes/.env`, файл `600`, срок ≤ 90 дней, fine-grained на этот репозиторий |
 
 У коллеги токена нет вовсе, и это норма: ветка, линт и `publish_check.py` работают по SSH так же,

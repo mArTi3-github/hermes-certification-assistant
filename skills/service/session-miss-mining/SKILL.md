@@ -1,7 +1,7 @@
 ---
 name: session-miss-mining
 description: "Разбор истории сессий: свои промахи → правила в скиллах"
-version: 1.2.3
+version: 1.2.4
 author: mArTi3-github, Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -149,7 +149,7 @@ CLI `sqlite3` ставить не надо — модуль есть в любо
 Не писать SQL руками. Скрипт делает всю детерминированную часть:
 
 ```
-python3 "$HERMES_HOME/skills/autonomous-ai-agents/session-miss-mining/scripts/mine.py" --commit
+python3 "$HERMES_HOME/skills/service/session-miss-mining/scripts/mine.py" --commit
 python3 .../mine.py --months 1 --dry-run          # что попадёт в разбор, курсор не двигается
 python3 .../mine.py --since 2026-11-01 --dry-run
 python3 .../mine.py --retro --dry-run             # вся история, только вручную
@@ -336,7 +336,7 @@ Cron спрашивать не может: `clarify` в плановом про�
   фильтр окна.
 - Путь к целевому скиллу брать из индекса (`skills_list`, `find skills -name SKILL.md`), а не по
   категории по памяти: скиллы лежат не в той папке, что подсказывает имя (`profile-contribution` —
-  в `software-development/`, а не в `productivity/`). `--verify-rule` по угаданному пути отвечает
+  в `service/`, а не в `productivity/`). `--verify-rule` по угаданному пути отвечает
   `error: файл не найден` — это «неверный путь», а не «правила нет».
 - Цитаты отчёта разбора с номерами строк проверять чтением этих строк (`awk 'NR==N' <файл>`):
   `--verify-rule` доказывает лишь, что текст есть где-то в файле, а не что cited-строка — та самая.
