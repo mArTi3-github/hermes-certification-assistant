@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.59.0 — 2026-12-17
+
 - 2026-12-17 — profile-contribution: подъём version при правке куратора в references/ и сверка после sync (mArTi3-github)
 
 ## 1.58.0 — 2026-12-17
