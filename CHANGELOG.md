@@ -5,7 +5,7 @@
 
 ## Unreleased
 
-- 2026-12-16 — новые скиллы compliance-cost-estimate, fstec-compliance-letter, explanatory-note-argumentation; document-base, document-analysis, corpus-methodologist — слияние с main (spirit-moon-1)
+- 2026-12-16 — новый скилл explanatory-note-argumentation; document-base, document-analysis, corpus-methodologist — правки профиля после 1.52.0 (spirit-moon-1)
 
 ## 1.57.0 — 2026-12-15
 

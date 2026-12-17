@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [нпа, законопроект, пояснительная-записка, аргументация, фстэк, цб, 152-фз]
     category: methodology
-    related_skills: [document-analysis, document-base, grounded-citations, fstec-compliance-letter, task-clarification]
+    related_skills: [document-analysis, document-base, grounded-citations, task-clarification]
 ---
 
 # Усиление аргументации пояснительной записки к НПА
@@ -30,7 +30,7 @@ metadata:
 - «Сократи, записка должна быть 2–4 страницы».
 - «Вот итоговый документ — оцени на корректность, целостность, аргументацию».
 - Не для: анализа чужого проекта НПА на влияние (`document-analysis`), писем
-  в ФСТЭК о применимости продукта (`fstec-compliance-letter`), сертификационных
+  в ФСТЭК о применимости продукта, сертификационных
   отчётов (`stand-ftest`, `dist-*`).
 
 ## Шаг 0. Прочитать записку целиком и отдать карту слабых мест
