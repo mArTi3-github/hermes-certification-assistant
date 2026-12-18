@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-18 — src-complexity: новый скилл — оценка сложности кода (Lizard), сверка с фаззингом и раздел в README (mArTi3-github)
+
 ## 1.62.0 — 2026-12-17
 
 - 2026-12-17 — service: категория «Служебные» — profile-contribution, profile-audit, skill-refine, interview, task-clarification, hermes-agent-notes, session-miss-mining перенесены из software-development и autonomous-ai-agents в новую категорию `service`; `publish.list` переводит её в `[defaults]`, README и пути в скиллах обновлены (mArTi3-github)
