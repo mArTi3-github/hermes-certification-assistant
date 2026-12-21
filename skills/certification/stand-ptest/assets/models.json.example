@@ -1,0 +1,28 @@
+{
+  "providers": {
+    "gw": {
+      "baseUrl": "https://<LLM-ШЛЮЗ>/v1",
+      "api": "openai-completions",
+      "apiKey": "PLACEHOLDER",
+      "models": [
+        {
+          "id": "<имя-модели-на-шлюзе>",
+          "name": "<человекочитаемое имя>",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 512000,
+          "maxTokens": 32768,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": "low",
+            "low": "low",
+            "medium": "low",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          }
+        }
+      ]
+    }
+  }
+}
