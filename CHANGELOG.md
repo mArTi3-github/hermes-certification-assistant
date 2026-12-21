@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.63.0 — 2026-12-21
+
 - 2026-12-21 — stand-ptest: новый скилл — развёртывание Shannon, прогон пентеста и русский HTML-отчёт; document-base: шаг `kb check` перед выводом об отсутствии термина, Pitfalls об отставании индекса; profile-contribution: перенос и слияние категорий в references/skill-scope-and-naming (mArTi3-github)
 
 ## 1.62.0 — 2026-12-17
