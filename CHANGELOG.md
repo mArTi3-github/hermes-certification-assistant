@@ -5,7 +5,7 @@
 
 ## Unreleased
 
-- 2026-12-22 — certification/stand.cscan-report: новый скилл — сканирование конфигурации стенда: `docker-bench-security` для Docker (отчёт `.txt`, флаг `-b`) и `kubescape` для Kubernetes (отчёт `.html`), заход по SSH, установка `git` при закомментированном `sources.list`, поиск шары на стенде и на ВМ, сдача в `<шара>/cscan-report` и вложением в чат (kristiandemole-spec)
+- 2026-12-22 — certification/stand-cscan: новый скилл — сканирование конфигурации стенда: `docker-bench-security` для Docker (отчёт `.txt`, флаг `-b`) и `kubescape` для Kubernetes (отчёт `.html`), заход по SSH, установка `git` при закомментированном `sources.list`, поиск шары на стенде и на ВМ, сдача в `<шара>/cscan-report` и вложением в чат (kristiandemole-spec)
 
 ## 1.63.0 — 2026-12-21
 

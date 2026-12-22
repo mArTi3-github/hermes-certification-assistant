@@ -1,5 +1,5 @@
 ---
-name: stand.cscan-report
+name: stand-cscan
 description: "Проверка конфигурации модулей и контейнеров на стенде."
 version: 1.0.0
 author: Hermes Agent
@@ -8,7 +8,7 @@ platforms: [linux, macos]
 metadata:
   hermes:
     tags: [сертификация, стенд, конфигурация, docker, kubernetes, kubescape, docker-bench-security]
-    related_skills: [stand-ftest, src-sast-report-check]
+    related_skills: [stand-ftest, src-sast-check-report]
     requires_tools: [terminal, read_file, write_file]
 ---
 
@@ -109,8 +109,8 @@ metadata:
    ```
 
    Кандидат подтверждается двумя признаками: точка пишется (`test -w <точка>`, проба записью)
-   и в ней лежат каталоги соседних сертификационных проверок (`src-sast-report-check`,
-   `src-dep-report-check`, `dist-tst-report-check`, …). Точек монтирования на стенде нет —
+   и в ней лежат каталоги соседних сертификационных проверок (`src-sast-check-report`,
+   `src-dep-check-report`, `dist-tst-check-report`, …). Точек монтирования на стенде нет —
    шара на этой ВМ: `findmnt -t fuse.vmhgfs-fuse`; после загрузки она не смонтирована, поднять
    `sudo vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other` (имена шар печатает `vmware-hgfsclient`
    даже тогда, когда они не смонтированы), рабочий каталог — `/mnt/hgfs/<шара>` с соседними
