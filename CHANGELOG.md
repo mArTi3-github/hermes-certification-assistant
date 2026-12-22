@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-22 — certification/stand-cscan: новый скилл — сканирование конфигурации стенда: `docker-bench-security` для Docker (отчёт `.txt`, флаг `-b`) и `kubescape` для Kubernetes (отчёт `.html`), заход по SSH, установка `git` при закомментированном `sources.list`, поиск шары на стенде и на ВМ, сдача в `<шара>/cscan-report` и вложением в чат (kristiandemole-spec)
+
 ## 1.63.0 — 2026-12-21
 
 - 2026-12-21 — stand-ptest: новый скилл — развёртывание Shannon, прогон пентеста и русский HTML-отчёт; document-base: шаг `kb check` перед выводом об отсутствии термина, Pitfalls об отставании индекса; profile-contribution: перенос и слияние категорий в references/skill-scope-and-naming (mArTi3-github)

@@ -17,7 +17,7 @@
 Hermes: он приезжает с установкой и обновляется вместе с Hermes (см. [Что внутри](#что-внутри)).
 
 **Навигация:**
-- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis)
+- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis), [`stand-cscan`](#certificationstand-cscan)
 - **SSDLC:** [`rbpo-regulation-revision`](#ssdlcrbpo-regulation-revision)
 - **Служебные:** [`profile-contribution`](#serviceprofile-contribution), [`profile-audit`](#serviceprofile-audit), [`skill-refine`](#serviceskill-refine), [`interview`](#serviceinterview), [`task-clarification`](#servicetask-clarification), [`hermes-agent-notes`](#servicehermes-agent-notes), [`session-miss-mining`](#servicesession-miss-mining)
 - **Методология:** [`document-analysis`](#methodologydocument-analysis), [`document-base`](#methodologydocument-base), [`corpus-methodologist`](#methodologycorpus-methodologist), [`explanatory-note-argumentation`](#methodologyexplanatory-note-argumentation)
@@ -362,6 +362,34 @@ Hermes: он приезжает с установкой и обновляетс�
 
 **Пример промпта**
 > Разверни Shannon на этой ВМ, проведи пентест веб-приложения <продукт> <версия> по стенду <URL> с исходниками из `<каталог>` через шлюз <провайдер>:<модель> и собери отчёт в HTML на русском с приложением по форме таблицы 6 и матрицей WSTG.
+
+---
+
+### certification/stand-cscan
+
+**Описание**
+
+Сканирование конфигурации на стенде в рамках подготовки сертификационных материалов: отдельные модули проверяются `docker-bench-security` (CIS Docker Benchmark 1.6.0), контейнеры и Kubernetes — `kubescape`. Скилл ведёт проверку от входа на стенд по SSH до отчёта, положенного на шаренную папку и продублированного вложением в чат.
+
+**Вход**
+- **Обязательно:** креды стенда (адрес, учётная запись, способ входа; пароль в чат и отчёт не выводится) и описание задачи — что проверяем: модули, контейнеры или оба.
+- **Опционально:** ограничения по объёму и срокам, имя продукта для шапки материалов.
+
+**Выход**
+
+Сырой отчёт утилиты — `cscan_report.txt` (docker-bench-security) или `cscan_report.html` (kubescape) — в `<шара>/cscan-report/`, `sha256sum` файла на стенде и на шаре совпал; копия приложена вложением в чат.
+
+**Алгоритм работы**
+1. Вход на стенд по SSH; ошибка на любом шаге — сообщение пользователю и остановка.
+2. Проверка `git`: нет — установка; ответ apt «не найден кандидат» означает закомментированный `/etc/apt/sources.list` (офлайн-подготовка стенда) — бэкап, снять `#`, `apt-get update`, установить.
+3. Определение стека прогоном утилит: `docker ps` и `kubectl get nodes`; оба стека — уточнить, гнать обе проверки или одну.
+4. Docker: клон `docker-bench-security`, прогон `sh docker-bench-security.sh -b > ./cscan_report.txt 2> ./cscan_report.err` (флаг `-b` убирает ANSI-цвета из файла).
+5. Kubernetes: установка `kubescape` (`install.sh`) и `kubescape scan --format html --output cscan_report.html`.
+6. Поиск шары: сначала точки монтирования стенда, при их отсутствии — `/mnt/hgfs` этой ВМ (`vmhgfs-fuse`, имена шар — `vmware-hgfsclient`); признак шары — соседние каталоги сертификационных проверок.
+7. Сдача: файл в `<шара>/cscan-report/`, сверка `sha256sum`, вложение `MEDIA:` в чат.
+
+**Пример промпта**
+> Проведи проверку cscan на стенде: IP <адрес>, пользователь <учётка>, пароль — в vault. Отчёт положи на шару и приложи вложением в чат.
 
 ## SSDLC
 
