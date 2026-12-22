@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
-"""Сборка отчёта сверки: сложность кода (Lizard) ↔ материалы фаззинг-тестирования NGFW.
+"""Сборка отчёта сверки: сложность кода (Lizard) ↔ материалы фаззинг-тестирования.
 
 Пути: SRC_OUT — <SRC.COMPLEXITY>/output (выгрузка Lizard и отчёт сверки),
-SRC_WORK — рабочая папка разбора (JSON, см. scripts/paths.py).
+SRC_WORK — рабочая папка разбора (JSON, см. scripts/paths.py),
+SRC_INPUT — <SRC.COMPLEXITY>/input (исходные тексты и +DIST.FUZZ),
+SRC_MODULES — модули набора сверки через запятую (по умолчанию — модули из facts.json),
+SRC_CCN / SRC_NLOC — пороги Lizard (15 / 50), SRC_P1_CCN / SRC_P1_NLOC — граница P1 (26 / 100),
+SRC_PRODUCT / SRC_VERSION — наименование и версия изделия (по умолчанию из имени исходного архива).
+
+Тексты вердиктов и таблицу MOD_RU правят под изделие; все числа берутся из выгрузки Lizard
+и facts.json, а имя/размер/sha256 исходного архива — с диска.
 """
-import os, csv, json, html, collections, pathlib, datetime, statistics
+import os, csv, json, html, re, hashlib, collections, pathlib, datetime, statistics
 
 import paths
 
 REPORT_DATE = os.environ.get('SRC_REPORT_DATE', '')
 OUT_DIR = paths.out_dir()
 AN = paths.analysis_dir()
+INPUT_DIR = pathlib.Path(os.environ.get('SRC_INPUT', str(OUT_DIR.parent / 'input')))
 CSV = OUT_DIR / f'report_{REPORT_DATE}.csv'
 # имя как у выгрузки Lizard: повторный прогон в тот же день не перезаписывает прежний отчёт
 _OUT_BASE = OUT_DIR / f'complexity_report_fuzz_chk_{REPORT_DATE}'
@@ -20,9 +28,22 @@ while OUT.exists():
     OUT = _OUT_BASE.with_name(f'{_OUT_BASE.name}_{_i}.html')
     _i += 1
 
-facts = json.load(open(AN / 'facts.json'))
-cands = json.load(open(AN / 'candidates_fuzz.json'))
-rows = list(csv.DictReader(open(CSV, encoding='utf-8')))
+CCN_TH = int(os.environ.get('SRC_CCN', 15))
+NLOC_TH = int(os.environ.get('SRC_NLOC', 50))
+P1_CCN = int(os.environ.get('SRC_P1_CCN', 26))
+P1_NLOC = int(os.environ.get('SRC_P1_NLOC', 100))
+
+
+def need(p, hint=''):
+    if not p.exists():
+        raise SystemExit(f'[x] нет {p} — {hint or "сначала выполните предыдущий шаг разбора"}')
+    return p
+
+
+facts = json.load(open(need(AN / 'facts.json', 'сначала scripts/parse_artifacts.py, select.py, evidence.py')))
+cands = json.load(open(need(AN / 'candidates_fuzz.json', 'сначала scripts/evidence.py')))
+with open(need(CSV, 'сначала scripts/run_scan.sh (выгрузка Lizard)'), encoding='utf-8') as f:
+    rows = list(csv.DictReader(f))
 
 # ---------- статистика по модулям (уникальные функции) ----------
 seen, uniq = set(), []
@@ -33,15 +54,23 @@ for r in rows:
     seen.add(k)
     uniq.append(r)
 
+
+def mod_of(path):
+    parts = path.split('/')
+    if len(parts) > 2 and parts[0] == 'src':
+        return parts[1]
+    return parts[0] if len(parts) > 1 else '?'
+
+
 mods = collections.defaultdict(list)
 for r in uniq:
-    mods[r['file'].split('/')[1]].append(r)
+    mods[mod_of(r['file'])].append(r)
 
 # максимум CCN в прикладном коде портала (без vendor/) — число из выгрузки, не из порога
-cp_app_ccn = max(int(r['CCN']) for r in uniq
-                 if r['file'].startswith('src/captive-portal/') and '/vendor/' not in r['file'])
-cp_vendor_warn = sum(1 for r in uniq if r['file'].startswith('src/captive-portal/')
-                     and '/vendor/' in r['file'] and int(r['CCN']) > 15)
+cp_rows = [r for r in uniq if r['file'].startswith('src/captive-portal/')]
+cp_app_rows = [r for r in cp_rows if '/vendor/' not in r['file']]
+cp_app_ccn = max((int(r['CCN']) for r in cp_app_rows), default=None)
+cp_vendor_warn = sum(1 for r in cp_rows if '/vendor/' in r['file'] and int(r['CCN']) > CCN_TH)
 
 MOD_RU = {
     'pt-ngfw': ('pt-ngfw', 'межсетевой экран: DPI, протокольные анализаторы, сетевой стек', 'C++'),
@@ -51,6 +80,12 @@ MOD_RU = {
     'captive-portal': ('captive-portal', 'портал авторизации (веб-приложение)', 'PHP'),
     'ngfw_acco_agent': ('ngfw_acco_agent', 'агент интеграции с внешними каталогами/источниками', 'C++/Python'),
 }
+
+
+def mod_info(m):
+    return MOD_RU.get(m, (m, 'модуль изделия', '—'))
+
+
 mod_stat = {}
 for m, lst in mods.items():
     cc = [int(r['CCN']) for r in lst]
@@ -58,8 +93,8 @@ for m, lst in mods.items():
     mod_stat[m] = {
         'files': len({r['file'] for r in lst}),
         'funcs': len(lst),
-        'ccn15': sum(1 for x in cc if x > 15),
-        'nloc50': sum(1 for x in nl if x > 50),
+        'ccn_th': sum(1 for x in cc if x > CCN_TH),
+        'nloc_th': sum(1 for x in nl if x > NLOC_TH),
         'max_ccn': max(cc),
         'max_nloc': max(nl),
         'median': statistics.median(cc),
@@ -73,8 +108,88 @@ nc = facts['ngfw_core']
 burp = facts['burp']
 gc = facts['gcovr']
 
+# ---------- метаданные исходных текстов (с диска, не константами) ----------
+FUZZ_NAMES = {'+dist.fuzz', 'dist.fuzz', 'fuzz', 'fuzzing', 'fuzz-materials', 'материалы фаззинга'}
+
+
+def sha256_of(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def pick_source():
+    if not INPUT_DIR.is_dir():
+        return None
+    found = []
+    for p in sorted(INPUT_DIR.iterdir()):
+        if p.name.startswith('.') or p.name == '__MACOSX':
+            continue
+        if p.is_dir() and p.name.lower() in FUZZ_NAMES:
+            continue
+        if p.is_file() or p.is_dir():
+            found.append(p)
+    return found[0] if found else None
+
+
+SRC = pick_source()
+SRC_NAME = SRC.name if SRC else '—'
+SRC_EXTRA = ''
+PRODUCT = os.environ.get('SRC_PRODUCT', '')
+VERSION = os.environ.get('SRC_VERSION', '')
+if SRC and SRC.is_file():
+    SRC_EXTRA = f'{SRC.stat().st_size:,}'.replace(',', ' ') + f' байт · sha256 {sha256_of(SRC)}'
+    mm = re.match(r'^(.+?)_Cert\.([0-9A-Za-z._-]+)\.(zip|tar\.gz|tgz)$', SRC.name)
+    if mm:
+        PRODUCT = PRODUCT or mm.group(1)
+        VERSION = VERSION or mm.group(2)
+elif SRC and SRC.is_dir():
+    SRC_EXTRA = 'каталог, %s файлов' % f'{sum(1 for x in SRC.rglob("*") if x.is_file()):,}'.replace(',', ' ')
+PRODUCT = PRODUCT or 'изделие'
+VERSION = VERSION or '—'
+SRC_LABEL = f'{SRC_NAME} · {SRC_EXTRA}' if SRC_EXTRA else SRC_NAME
+
+
+def fuzz_info():
+    names, total = [], 0
+    if INPUT_DIR.is_dir():
+        for d in sorted(INPUT_DIR.iterdir()):
+            if d.is_dir() and d.name.lower() in FUZZ_NAMES:
+                for f in sorted(d.glob('*.zip')):
+                    names.append(f.name)
+                    total += f.stat().st_size
+    return names, total
+
+
+def _size(n):
+    if n >= 1024 * 1024:
+        return f'{round(n / 1024 / 1024, 1)} МБ'
+    return f'{round(n / 1024)} КБ'
+
+
+FUZZ_FILES, FUZZ_BYTES = fuzz_info()
+FUZZ_LABEL = (f'{", ".join(FUZZ_FILES)} ({_size(FUZZ_BYTES)}; корпуса, очереди, краши, '
+              f'логи кампаний, отчёты покрытия)') if FUZZ_FILES else 'в input/+DIST.FUZZ не представлены'
+
+
+def lizard_version():
+    h = OUT_DIR / f'report_{REPORT_DATE}.html'
+    if h.exists():
+        mm = re.search(r'Версия Lizard:</b>\s*([^<]+)',
+                       h.read_text(encoding='utf-8', errors='replace'))
+        if mm:
+            return mm.group(1).strip()
+    return os.environ.get('SRC_LIZARD_VERSION', '—')
+
+
+LIZ = lizard_version()
+
+
 def esc(s):
     return html.escape(str(s))
+
 
 def fmt(n):
     return f'{n:,}'.replace(',', ' ')
@@ -88,10 +203,12 @@ def plural(n, forms=('участок', 'участка', 'участков')):
         return f'{n} {forms[1]}'
     return f'{n} {forms[2]}'
 
+
 # ---------- фрагменты ----------
 # модули, по которым есть материалы фаззинга (+DIST.FUZZ): набор сверки задают материалы,
 # отсутствие фаззинга по остальным модулям поставки несоответствием не является
-SCOPE = ('pt-ngfw', 'backend', 'captive-portal')
+_scope_env = [m.strip() for m in os.environ.get('SRC_MODULES', '').split(',') if m.strip()]
+SCOPE = tuple(_scope_env) if _scope_env else tuple(sorted(per))
 
 mod_rows = []
 for m in sorted(mod_stat, key=lambda x: -mod_stat[x]['funcs']):
@@ -102,14 +219,49 @@ for m in sorted(mod_stat, key=lambda x: -mod_stat[x]['funcs']):
               f"<td class='n'>{c.get('P1', 0)}</td><td class='n'>{c.get('P2', 0)}</td>")
     else:
         sc = "<td class='n'>—</td><td class='n'>—</td><td class='n'>—</td>"
+    mi = mod_info(m)
     mod_rows.append(
-        f"<tr><td><b>{esc(MOD_RU[m][0])}</b><div class='sub'>{esc(MOD_RU[m][2])}</div></td>"
+        f"<tr><td><b>{esc(mi[0])}</b><div class='sub'>{esc(mi[2])}</div></td>"
         f"<td class='n'>{fmt(s['files'])}</td><td class='n'>{fmt(s['funcs'])}</td>"
-        f"<td class='n'>{fmt(s['ccn15'])}</td><td class='n'>{fmt(s['nloc50'])}</td>"
+        f"<td class='n'>{fmt(s['ccn_th'])}</td><td class='n'>{fmt(s['nloc_th'])}</td>"
         f"<td class='n'>{fmt(s['max_ccn'])}</td>"
         f"{sc}</tr>")
 
-# ---------- фрагменты ----------
+# примечание: максимальные CCN, не попавшие в перечень (артефакты инструмента, вывод, vendor)
+cand_keys = {(c['file'], c['function'], int(c['start'])) for c in cands}
+excl = [r for r in uniq
+        if (r['file'], r['function'], int(r['start'])) not in cand_keys
+        and int(r['CCN']) > CCN_TH]
+excl.sort(key=lambda r: int(r['CCN']), reverse=True)
+if excl:
+    top_excl = excl[:3]
+    excl_note = ('Максимальные значения CCN частично являются артефактами инструмента и исключены из '
+                 'перечня: ' + ', '.join(
+                     f"<span class='mono'>{esc(r['file'])}:{esc(r['function'])}</span> (CCN {r['CCN']})"
+                     for r in top_excl) + '.')
+else:
+    excl_note = ''
+if cp_rows:
+    if cp_app_ccn is not None and cp_app_ccn <= CCN_TH:
+        cp_note = (f"В прикладном коде <span class='mono'>captive-portal</span> функций выше порога нет: "
+                   f"максимальный CCN приложения — {cp_app_ccn}, а все {cp_vendor_warn} предупреждений "
+                   f"относятся к <span class='mono'>vendor/</span>.")
+    elif cp_app_ccn is not None:
+        cp_note = (f"В прикладном коде <span class='mono'>captive-portal</span> максимальный CCN — "
+                   f"{cp_app_ccn}; {cp_vendor_warn} предупреждений относятся к <span class='mono'>vendor/</span>.")
+    else:
+        cp_note = ("В <span class='mono'>captive-portal</span> прикладных функций нет: все строки "
+                   f"выгрузки относятся к <span class='mono'>vendor/</span> ({cp_vendor_warn} предупреждений).")
+else:
+    cp_note = ''
+note_artifacts = ' '.join(x for x in (excl_note, cp_note) if x)
+note_scope = ('Прочерки в графах «Участков в перечне» — перечень по этим модулям не строился: '
+              'в <span class="mono">+DIST.FUZZ</span> материалы фаззинг-тестирования для них '
+              'не представлены, а набор сверки задают именно эти материалы. Отсутствие фаззинга '
+              'по таким модулям несоответствием не является.'
+              if any(m not in SCOPE for m in mod_stat) else '')
+
+
 # ---------- таблица перечня: наличие фаззинга по файлу ----------
 def fz_status(c):
     """«имеется» — файл входил в объект фаззинг-кампании; покрытие строк не учитывается."""
@@ -118,7 +270,7 @@ def fz_status(c):
         return 'имеется' if c.get('cov_file_pct') is not None else 'нет'
     if c['mod'] == 'backend':
         # модуль целиком составляет сервис, поднятый для WuppieFuzz
-        return 'имеется'
+        return 'имеется' if w.get('endpoints') else 'нет'
     return 'нет'
 
 
@@ -145,6 +297,25 @@ for m in SCOPE:
                     len({c['file'] for c in fz_ok}), len(fz_ok), len(lst) - len(fz_ok)))
 fz_ok_total = sum(1 for c in cands if fz_status(c) == 'имеется')
 fz_no_total = len(cands) - fz_ok_total
+
+# ---------- 6.1: строки по артефактам, которые реально есть в facts.json ----------
+art_rows = []
+if nc.get('instances') or nc.get('corpus_entries') or nc.get('crashes') or nc.get('hangs'):
+    art_rows.append(
+        f"<tr><td><span class='mono'>фаззинг pt-ngfw</span> (AFL++)</td>"
+        f"<td>статистика {nc['instances']} инстансов AFL++, корпус ({nc['corpus_entries']} входов), очередь, "
+        f"краши ({nc['crashes']}) и зависания ({nc['hangs']}), отчёт GCC по инструментированной сборке</td></tr>")
+if w.get('endpoints') or w['queue']['inputs'] or w['crashes']['inputs']:
+    art_rows.append(
+        f"<tr><td><span class='mono'>фаззинг backend</span> (WuppieFuzz)</td>"
+        f"<td><span class='mono'>endpointcoverage</span> сессии: {w['endpoints']} эндпоинтов с методами "
+        f"и кодами ответов; очередь ({fmt(w['queue']['inputs'])} входов); «краши» ({fmt(w['crashes']['inputs'])})</td></tr>")
+if burp.get('requests') or burp.get('index_total_lines'):
+    art_rows.append(
+        f"<tr><td><span class='mono'>фаззинг captive-portal</span> (Burp)</td>"
+        f"<td>экспорт Burp Intruder ({fmt(burp['requests'])} запросов с кодами ответов), материалы "
+        f"инструментирования <span class='mono'>index.php</span> (<span class='mono'>cov.json</span>, "
+        f"<span class='mono'>cover_unic.txt</span>)</td></tr>")
 
 CSS = """
 body{font:14px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;margin:0 auto;max-width:1180px;
@@ -187,19 +358,19 @@ today = datetime.date.today().strftime('%d.%m.%Y')
 report_date = REPORT_DATE
 
 HTML = f"""<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
-<title>Отчёт сверки: сложность кода NGFW ↔ фаззинг-тестирование</title><style>{CSS}</style></head><body>
+<title>Отчёт сверки: сложность кода {esc(PRODUCT)} ↔ фаззинг-тестирование</title><style>{CSS}</style></head><body>
 
 <h1>Отчёт сверки: результаты оценки сложности исходного кода<br>
-и материалы фаззинг-тестирования ПАК NGFW</h1>
+и материалы фаззинг-тестирования {esc(PRODUCT)}</h1>
 <div class="sub">Требования ПОД.1 (усиление 4) и ДАО.2 (усиление 4) «Методики выявления уязвимостей» ·
-версия изделия 1.10.3 · отчёт составлен {today}</div>
+версия изделия {esc(VERSION)} · отчёт составлен {today}</div>
 
 <div class="sum">
-<div class="row"><b>Источник исходных текстов:</b><span>NGFW_Cert.1.10.3.zip (6 пакетов, {fmt(sum(m['files'] for m in mod_stat.values()))} файлов)</span></div>
-<div class="row"><b>Инструмент оценки сложности:</b><span>Lizard 1.26.1 (пороги CCN&nbsp;&gt;&nbsp;15, NLOC&nbsp;&gt;&nbsp;50)</span></div>
+<div class="row"><b>Источник исходных текстов:</b><span>{esc(SRC_NAME)} ({len(mod_stat)} пакетов, {fmt(sum(m['files'] for m in mod_stat.values()))} файлов)</span></div>
+<div class="row"><b>Инструмент оценки сложности:</b><span>Lizard {esc(LIZ)} (пороги CCN&nbsp;&gt;&nbsp;{CCN_TH}, NLOC&nbsp;&gt;&nbsp;{NLOC_TH})</span></div>
 <div class="row"><b>Функций в выгрузке:</b><span>{fmt(len(rows))} строк, {fmt(len(uniq))} уникальных</span></div>
-<div class="row"><b>Предупреждений:</b><span>CCN&nbsp;&gt;&nbsp;15 — {fmt(sum(m['ccn15'] for m in mod_stat.values()))} уникальных функций;
-NLOC&nbsp;&gt;&nbsp;50 — {fmt(sum(m['nloc50'] for m in mod_stat.values()))}</span></div>
+<div class="row"><b>Предупреждений:</b><span>CCN&nbsp;&gt;&nbsp;{CCN_TH} — {fmt(sum(m['ccn_th'] for m in mod_stat.values()))} уникальных функций;
+NLOC&nbsp;&gt;&nbsp;{NLOC_TH} — {fmt(sum(m['nloc_th'] for m in mod_stat.values()))}</span></div>
 <div class="row"><b>Перечень критичных участков:</b><span>{plural(tot['all'])} (P1 — {tot['P1']}, P2 — {tot['P2']})</span></div>
 <div class="row"><b>Фаззинг имеется:</b><span>{plural(fz_ok_total)}; фаззинга нет — {plural(fz_no_total)}</span></div>
 </div>
@@ -224,15 +395,13 @@ NLOC&nbsp;&gt;&nbsp;50 — {fmt(sum(m['nloc50'] for m in mod_stat.values()))}</s
 <h2>2. Исходные данные и порядок проведения работ</h2>
 <table class="grid">
 <tr><th style="width:26%">Объект</th><th>Состав / параметры</th></tr>
-<tr><td>Архив исходных текстов</td><td class="mono">NGFW_Cert.1.10.3.zip · 19&nbsp;966&nbsp;014 байт ·
-sha256 fefae9d1d1fb699c75f0cb30e6d15cbe83ca24a361711164790238dee93a235d</td></tr>
-<tr><td>Пакеты (модули)</td><td>{', '.join(f"<span class='mono'>{m}</span> ({MOD_RU[m][2]})" for m in sorted(mod_stat, key=lambda x: -mod_stat[x]['funcs']))}</td></tr>
-<tr><td>Материалы фаззинга</td><td><span class="mono">+DIST.FUZZ</span>: ngfw-core-cert.zip, gateway-ms-API.zip,
-captive-portal.zip (128 МБ; корпуса, очереди, краши, логи кампаний, отчёты покрытия)</td></tr>
+<tr><td>Архив исходных текстов</td><td class="mono">{esc(SRC_LABEL)}</td></tr>
+<tr><td>Пакеты (модули)</td><td>{', '.join(f"<span class='mono'>{esc(m)}</span> ({esc(mod_info(m)[2])})" for m in sorted(mod_stat, key=lambda x: -mod_stat[x]['funcs']))}</td></tr>
+<tr><td>Материалы фаззинга</td><td><span class="mono">+DIST.FUZZ</span>: {esc(FUZZ_LABEL)}</td></tr>
 <tr><td>Требования</td><td>ПОД.1 (усиление 4), ДАО.2 (усиление 4) «Методики выявления уязвимостей»</td></tr>
-<tr><td>Оценка сложности</td><td>Lizard 1.26.1, пороги методики CCN&nbsp;&gt;&nbsp;15 и NLOC&nbsp;&gt;&nbsp;50;
-выгрузка <span class="mono">report_{report_date}.csv</span>, инструментальный отчёт
-<span class="mono">report_{report_date}.html</span></td></tr>
+<tr><td>Оценка сложности</td><td>Lizard {esc(LIZ)}, пороги методики CCN&nbsp;&gt;&nbsp;{CCN_TH} и NLOC&nbsp;&gt;&nbsp;{NLOC_TH};
+выгрузка <span class="mono">report_{esc(report_date)}.csv</span>, инструментальный отчёт
+<span class="mono">report_{esc(report_date)}.html</span></td></tr>
 <tr><td>Нормализация</td><td>дедупликация по <span class="mono">(файл, функция, строка начала)</span>: {fmt(len(rows))} строк → {fmt(len(uniq))} уникальных функций
 (дубли — вложенные функции сборок и единицы трансляции)</td></tr>
 </table>
@@ -240,50 +409,41 @@ captive-portal.zip (128 МБ; корпуса, очереди, краши, лог
 <h2>3. Результаты инструментальной оценки сложности</h2>
 <table class="grid">
 <tr><th>Модуль</th><th>Файлов</th><th>Функций</th>
-<th>CCN&nbsp;&gt;&nbsp;15</th><th>NLOC&nbsp;&gt;&nbsp;50</th><th>max CCN</th>
+<th>CCN&nbsp;&gt;&nbsp;{CCN_TH}</th><th>NLOC&nbsp;&gt;&nbsp;{NLOC_TH}</th><th>max CCN</th>
 <th>Участков в перечне</th><th>P1</th><th>P2</th></tr>
 {''.join(mod_rows)}
 <tr><th>Итого</th><th class="n">{fmt(sum(m['files'] for m in mod_stat.values()))}</th>
-<th class="n">{fmt(len(uniq))}</th><th class="n">{fmt(sum(m['ccn15'] for m in mod_stat.values()))}</th>
-<th class="n">{fmt(sum(m['nloc50'] for m in mod_stat.values()))}</th><th class="n">—</th>
+<th class="n">{fmt(len(uniq))}</th><th class="n">{fmt(sum(m['ccn_th'] for m in mod_stat.values()))}</th>
+<th class="n">{fmt(sum(m['nloc_th'] for m in mod_stat.values()))}</th><th class="n">—</th>
 <th class="n">{tot['all']}</th><th class="n">{tot['P1']}</th><th class="n">{tot['P2']}</th></tr>
 </table>
-<p class="note">Максимальные значения CCN частично являются артефактами инструмента и исключены из
-перечня: <span class="mono">frr/tools/checkpatch.pl</span> — запись <span class="mono">*global*</span>
-(CCN 1896, вне изделия), <span class="mono">bgp_show_peer</span> (CCN 348, вывод CLI),
-<span class="mono">BsdTcpStack::output</span> (CCN 322, формирование сегментов).
-В прикладном коде <span class="mono">captive-portal</span> функций выше порога нет: максимальный CCN
-приложения — {cp_app_ccn}, а все {cp_vendor_warn} предупреждений относятся к <span class="mono">vendor/</span> (Symfony polyfill,
-Google Protobuf PHP).</p>
-<p class="note">Прочерки в графах «Участков в перечне» — перечень по этим модулям не строился:
-в <span class="mono">+DIST.FUZZ</span> материалы фаззинг-тестирования для них не представлены,
-а набор сверки задают именно эти материалы. Отсутствие фаззинга по таким модулям
-несоответствием не является.</p>
+{f'<p class="note">{note_artifacts}</p>' if note_artifacts else ''}
+{f'<p class="note">{note_scope}</p>' if note_scope else ''}
 
 <h2>4. Оценка материалов разработчика по требованию ПОД.1 (усиление 4)</h2>
 <table class="grid">
 <tr><th style="width:34%">Что требует методика</th><th style="width:14%">Наличие</th><th>Комментарий</th></tr>
 <tr><td>Перечень критичных участков кода (функции/файлы)</td><td><span class="ok">представлен</span></td>
-<td>перечень содержится в результатах оценки сложности: <span class="mono">report_{report_date}.html</span> —
-функции с превышением порогов, <span class="mono">report_{report_date}.csv</span> — все функции с CCN и NLOC;
+<td>перечень содержится в результатах оценки сложности: <span class="mono">report_{esc(report_date)}.html</span> —
+функции с превышением порогов, <span class="mono">report_{esc(report_date)}.csv</span> — все функции с CCN и NLOC;
 отбор участков по этим отчётам воспроизводится однозначно</td></tr>
 <tr><td>Обоснование выбора участков</td><td><span class="ok">представлено</span></td>
 <td>обоснованием выбора служит задание порогов сложности: в перечень включены функции, у которых
-CCN&nbsp;&gt;&nbsp;15 либо NLOC&nbsp;&gt;&nbsp;50</td></tr>
+CCN&nbsp;&gt;&nbsp;{CCN_TH} либо NLOC&nbsp;&gt;&nbsp;{NLOC_TH}</td></tr>
 <tr><td>Описание методики оценки сложности</td><td><span class="ok">представлено</span></td>
-<td>в отчётах указаны инструмент (Lizard 1.26.1), значения порогов CCN&nbsp;&gt;&nbsp;15 и NLOC&nbsp;&gt;&nbsp;50
+<td>в отчётах указаны инструмент (Lizard {esc(LIZ)}), значения порогов CCN&nbsp;&gt;&nbsp;{CCN_TH} и NLOC&nbsp;&gt;&nbsp;{NLOC_TH}
 и единица анализа — функция; выгрузка содержит CCN, NLOC, число параметров и токенов, поэтому
 оценка сложности воспроизводится на тех же исходных текстах</td></tr>
 <tr><td>Отчёты, на которые ссылается обоснование</td><td><span class="ok">представлены</span></td>
-<td><span class="mono">report_{report_date}.html</span>, <span class="mono">report_{report_date}.csv</span>;
+<td><span class="mono">report_{esc(report_date)}.html</span>, <span class="mono">report_{esc(report_date)}.csv</span>;
 материалы фаззинг-тестирования приложены в <span class="mono">+DIST.FUZZ</span></td></tr>
 </table>
 
 <h2>5. Перечень критичных участков</h2>
 <h3>5.1. Критерии отбора</h3>
 <ul class="nc">
-<li><b>Сложность:</b> CCN&nbsp;≥&nbsp;16 (порог инструмента превышен). Приоритет <b>P1</b> —
-CCN&nbsp;≥&nbsp;26 или NLOC&nbsp;≥&nbsp;100; <b>P2</b> — 16…25 при NLOC&nbsp;&lt;&nbsp;100.</li>
+<li><b>Сложность:</b> CCN&nbsp;≥&nbsp;{CCN_TH + 1} (порог инструмента превышен). Приоритет <b>P1</b> —
+CCN&nbsp;≥&nbsp;{P1_CCN} или NLOC&nbsp;≥&nbsp;{P1_NLOC}; <b>P2</b> — {CCN_TH + 1}…{P1_CCN - 1} при NLOC&nbsp;&lt;&nbsp;{P1_NLOC}.</li>
 <li><b>Исключения:</b> <span class="mono">vendor/</span>, <span class="mono">node_modules/</span>,
 <span class="mono">third_party/</span>, сгенерированный код (<span class="mono">*.pb.go</span>),
 тесты, <span class="mono">build/</span>, <span class="mono">mock</span>, <span class="mono">tools/</span>;
@@ -295,16 +455,7 @@ CCN&nbsp;≥&nbsp;26 или NLOC&nbsp;≥&nbsp;100; <b>P2</b> — 16…25 при
 <h3>6.1. Что доказывает каждый артефакт</h3>
 <table class="grid">
 <tr><th style="width:30%">Артефакт</th><th>Что содержит</th></tr>
-<tr><td><span class="mono">ngfw-core-cert.zip</span> — фаззинг pt-ngfw</td>
-<td>статистика {nc['instances']} инстансов AFL++, корпус ({nc['corpus_entries']} входов), очередь,
-краши ({nc['crashes']}) и зависания ({nc['hangs']}), отчёт GCC по инструментированной сборке</td></tr>
-<tr><td><span class="mono">gateway-ms-API.zip</span> — фаззинг backend</td>
-<td><span class="mono">endpointcoverage</span> сессии WuppieFuzz: {w['endpoints']} эндпоинтов с методами
-и кодами ответов; очередь ({fmt(w['queue']['inputs'])} входов); «краши» ({fmt(w['crashes']['inputs'])})</td></tr>
-<tr><td><span class="mono">captive-portal.zip</span> — фаззинг captive-portal</td>
-<td>экспорт Burp Intruder ({fmt(burp['requests'])} запросов с кодами ответов), материалы
-инструментирования <span class="mono">index.php</span> (<span class="mono">cov.json</span>,
-<span class="mono">cover_unic.txt</span>)</td></tr>
+{''.join(art_rows)}
 </table>
 
 <h3>6.2. Сверка по целям фаззинга</h3>

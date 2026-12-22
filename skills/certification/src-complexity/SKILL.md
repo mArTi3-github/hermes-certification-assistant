@@ -1,7 +1,7 @@
 ---
 name: src-complexity
-description: Use when scanning source complexity; optional fuzz check.
-version: 3.0.0
+description: Оценка сложности кода (Lizard) и сверка с фаззингом.
+version: 1.0.0
 author: Hermes Agent
 license: MIT
 platforms: [linux]

@@ -66,7 +66,9 @@
    (AFL `fuzzer_stats` по инстансам, сводка GCC, hit/miss WuppieFuzz, краши/очереди, Burp).
 7. **Отчёт сверки:** `scripts/build_report.py` →
    `SRC.COMPLEXITY/output/complexity_report_fuzz_chk_<дата>.html`. Тексты вердиктов и таблицу
-   модулей (`MOD_RU`) править под изделие, числа — только из JSON.
+   модулей (`MOD_RU`) править под изделие; числа — только из JSON и выгрузки Lizard,
+   имя/размер/sha256 исходного архива — с диска (`SRC.COMPLEXITY/input`), версия Lizard —
+   из `report_<дата>.html`.
 8. Скопировать файлы выдачи на шару, сверить `sha256sum` локально и на шаре.
 
 Окружение скриптов: `SRC_OUT` — каталог выдачи `SRC.COMPLEXITY/output` (выгрузка Lizard
@@ -74,7 +76,10 @@
 не появляется), `SRC_REPORT_DATE=YYYYMMDD` — имя выгрузки Lizard и суффикс отчёта сверки,
 `SRC_FUZZ_DIR` — распакованные `+DIST.FUZZ`, `SRC_MODULES` — модули, по которым идёт сверка
 (из `+DIST.FUZZ`; пусто — все модули выгрузки), `SRC_CCN`/`SRC_NLOC` — пороги отбора (должны
-совпадать с `--ccn/--nloc` прогона), `SRC_P1_CCN`/`SRC_P1_NLOC` — границы приоритета P1.
+совпадать с `--ccn/--nloc` прогона), `SRC_P1_CCN`/`SRC_P1_NLOC` — границы приоритета P1,
+`SRC_INPUT` — каталог исходных текстов (по умолчанию `SRC_OUT/../input`),
+`SRC_PRODUCT`/`SRC_VERSION` — наименование и версия изделия для отчёта (по умолчанию из имени
+архива `*_Cert.<версия>.*`).
 Старое имя `SRC_ANALYSIS_BASE` (сам каталог `SRC.COMPLEXITY`) ещё понимается как источник
 `SRC_OUT`, но рабочую папку задавать им нельзя: JSON окажутся внутри задачи.
 
