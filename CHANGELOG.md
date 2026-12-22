@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-18 — src-complexity: новый скилл — оценка сложности кода (Lizard), сверка с фаззингом и раздел в README (mArTi3-github)
+
 ## 1.64.0 — 2026-12-22
 
 - 2026-12-22 — certification/stand-cscan: новый скилл — сканирование конфигурации стенда: `docker-bench-security` для Docker (отчёт `.txt`, флаг `-b`) и `kubescape` для Kubernetes (отчёт `.html`), заход по SSH, установка `git` при закомментированном `sources.list`, поиск шары на стенде и на ВМ, сдача в `<шара>/cscan-report` и вложением в чат (kristiandemole-spec)

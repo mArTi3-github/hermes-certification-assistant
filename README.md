@@ -17,7 +17,7 @@
 Hermes: он приезжает с установкой и обновляется вместе с Hermes (см. [Что внутри](#что-внутри)).
 
 **Навигация:**
-- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis), [`stand-cscan`](#certificationstand-cscan)
+- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis), [`stand-cscan`](#certificationstand-cscan)
 - **SSDLC:** [`rbpo-regulation-revision`](#ssdlcrbpo-regulation-revision)
 - **Служебные:** [`profile-contribution`](#serviceprofile-contribution), [`profile-audit`](#serviceprofile-audit), [`skill-refine`](#serviceskill-refine), [`interview`](#serviceinterview), [`task-clarification`](#servicetask-clarification), [`hermes-agent-notes`](#servicehermes-agent-notes), [`session-miss-mining`](#servicesession-miss-mining)
 - **Методология:** [`document-analysis`](#methodologydocument-analysis), [`document-base`](#methodologydocument-base), [`corpus-methodologist`](#methodologycorpus-methodologist), [`explanatory-note-argumentation`](#methodologyexplanatory-note-argumentation)
@@ -230,6 +230,32 @@ Hermes: он приезжает с установкой и обновляетс�
 
 **Пример промпта**
 > Сними контрольные суммы дистрибутива из `<каталог>`: продукт `<Продукт>`, версия `<версия>`. Посчитай Стрибог-256 и SHA-256 в формате `crc_calc.sh`, откалибруй средство по эталонам и собери отчёт.
+
+---
+
+### certification/src-complexity
+
+**Описание**
+
+Оценка сложности исходного кода по исходным текстам инструментом Lizard и сдаточные отчёты для требований Методики ВУ — ПОД.1 (усиление 4) и ДАО.2 (усиление 4); по запросу — сверка перечня критичных участков с материалами фаззинг-тестирования.
+
+**Вход**
+- **Обязательно:** каталог задачи `SRC.COMPLEXITY` с подпапкой `input/`, в которой лежит ровно один источник исходников (архив `.zip`/`.tar.gz`/`.tgz` или каталог с кодом); ответы на два вопроса шага 0 — пороги CCN/NLOC (методические 15/50 или свои) и нужна ли сверка с фаззингом.
+- **Опционально:** материалы фаззинга `+DIST.FUZZ/*.zip` (по цели на модуль) в `input/+DIST.FUZZ/`; выбор источника `--src`, если в `input/` несколько кандидатов; `--tool`, `SRC_COMPLEXITY_PYTHON`/`SRC_COMPLEXITY_WORK` при переносе на другую машину.
+
+**Выход**
+
+В `SRC.COMPLEXITY/output/` — `report_YYYYMMDD.csv` (все функции: `file,function,start,end,NLOC,CCN,token,PARAM,length`, пути от `src/`) и `report_YYYYMMDD.html` (сводка прогона и таблица предупреждений); при сверке — третий файл `complexity_report_fuzz_chk_YYYYMMDD.html` с семью разделами и полным перечнем участков 1…N. Повторный прогон в тот же день даёт суффикс `_2`, прежние файлы не перезаписываются.
+
+**Алгоритм работы**
+1. Задать два вопроса шага 0 до прогона: пороги CCN/NLOC и наличие сверки с фаззингом; по умолчанию — 15/50 и без сверки.
+2. Проверить структуру задачи: имя `SRC.COMPLEXITY`, один источник в `input/`, материалы фаззинга только в `input/+DIST.FUZZ/`.
+3. Запустить обёртку `scripts/run_scan.sh` — распаковка в scratch, venv с Lizard, прогон, нормализация путей к `src/<пакет>/…`, уборка кэша и самопроверка выдачи.
+4. Сообщить числа (`Всего функций`, `CCN > N`, `NLOC > N`, уникальные нарушители, артефакты `*global*`/`vendor/`) и версию Lizard из строки `Lizard: <версия>`.
+5. При ответе «да» выполнить сверку: сопоставить цели кампаний с модулями по содержимому, разобрать артефакты, отобрать участки по порогам с исключениями, собрать третий отчёт и сверить `sha256` локальной копии и файла на шаре.
+
+**Пример промпта**
+> Оцени сложность исходного кода в `SRC.COMPLEXITY`: пороги CCN/NLOC 15/50, со сверкой по материалам фаззинга из `+DIST.FUZZ`. Прогони Lizard, выдай `report_*.csv/.html` и отчёт сверки, сообщи числа и версию инструмента.
 
 ---
 
