@@ -7,6 +7,14 @@
 
 - 2026-12-18 — src-complexity: новый скилл — оценка сложности кода (Lizard), сверка с фаззингом и раздел в README (mArTi3-github)
 
+## 1.64.0 — 2026-12-22
+
+- 2026-12-22 — certification/stand-cscan: новый скилл — сканирование конфигурации стенда: `docker-bench-security` для Docker (отчёт `.txt`, флаг `-b`) и `kubescape` для Kubernetes (отчёт `.html`), заход по SSH, установка `git` при закомментированном `sources.list`, поиск шары на стенде и на ВМ, сдача в `<шара>/cscan-report` и вложением в чат (kristiandemole-spec)
+
+## 1.63.0 — 2026-12-21
+
+- 2026-12-21 — stand-ptest: новый скилл — развёртывание Shannon, прогон пентеста и русский HTML-отчёт; document-base: шаг `kb check` перед выводом об отсутствии термина, Pitfalls об отставании индекса; profile-contribution: перенос и слияние категорий в references/skill-scope-and-naming (mArTi3-github)
+
 ## 1.62.0 — 2026-12-17
 
 - 2026-12-17 — service: категория «Служебные» — profile-contribution, profile-audit, skill-refine, interview, task-clarification, hermes-agent-notes, session-miss-mining перенесены из software-development и autonomous-ai-agents в новую категорию `service`; `publish.list` переводит её в `[defaults]`, README и пути в скиллах обновлены (mArTi3-github)
