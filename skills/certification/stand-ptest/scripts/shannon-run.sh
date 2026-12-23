@@ -25,20 +25,26 @@ if [ -z "$CMD" ] || [ "$CMD" = "-h" ] || [ "$CMD" = "--help" ] || [ "$CMD" = "he
   exit 0
 fi
 
-if [ -z "${SHANNON_AI_API_KEY:-}" ]; then
+# Команды наблюдения/остановки не требуют ни ключа, ни модели.
+case "$CMD" in
+  version|reset|stop|status|logs|list) NEEDS_RUN=0 ;;
+  *) NEEDS_RUN=1 ;;
+esac
+
+if [ "$NEEDS_RUN" = 1 ] && [ -z "${SHANNON_AI_API_KEY:-}" ]; then
   if [ -f "$ENV_FILE" ]; then
     SHANNON_AI_API_KEY=$(
       sed -n -E "s/^(export[[:space:]]+)?${KEY_VAR}=[\"']?(.*)[\"']?[[:space:]]*$/\2/p" "$ENV_FILE" | head -1
     )
   fi
+  if [ -z "${SHANNON_AI_API_KEY:-}" ]; then
+    echo "не задан ключ: установите SHANNON_AI_API_KEY или переменную $KEY_VAR в $ENV_FILE" >&2
+    exit 2
+  fi
+  export SHANNON_AI_API_KEY
 fi
-if [ -z "${SHANNON_AI_API_KEY:-}" ]; then
-  echo "не задан ключ: установите SHANNON_AI_API_KEY или переменную $KEY_VAR в $ENV_FILE" >&2
-  exit 2
-fi
-export SHANNON_AI_API_KEY
 
-if [ "$CMD" != "version" ] && [ "$CMD" != "reset" ] && [ "$CMD" != "stop" ] && [ -z "${SHANNON_AI_MODEL:-}" ]; then
+if [ "$NEEDS_RUN" = 1 ] && [ -z "${SHANNON_AI_MODEL:-}" ]; then
   echo "не задан SHANNON_AI_MODEL (одна модель на весь прогон, формат <provider>:<id>, напр. gw:deepseek)" >&2
   exit 2
 fi
