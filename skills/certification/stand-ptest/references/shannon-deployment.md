@@ -168,3 +168,31 @@ docker run --rm -v "$PWD/models.json:/app/models.json:ro" -v "$PWD/probe-pi.mjs:
   (`PTEST_ENV_FILE`, `PTEST_API_KEY_VAR`), `SHANNON_AI_MODEL`, `SHANNON_FORWARD_HOSTS=false`.
 - `scripts/extract_findings.py` → `scripts/translate_findings.py` → `scripts/build_report_html.py` —
   русский HTML-отчёт (см. `references/report-html.md`).
+
+## Как агенты работают с целью: браузер и прямой HTTP
+
+- Каждый агент — сессия LLM с `bash` (шелл в контейнере: curl, python3, jq, playwright-cli),
+  `read`/`grep`/`write` и запуском подагентов (`task`).
+- Браузер используют только агенты из `BROWSER_AGENTS` (`apps/worker/dist/utils/browser-agents.js`):
+  `validate-authentication`, `recon`, `{injection,xss,auth,ssrf,authz}-vuln`, `*-exploit`,
+  `verify-exploit` — им подключается скилл `playwright-cli` (`/tmp/.claude/skills/playwright-cli/SKILL.md`).
+  Без браузера: `pre-recon` (read/grep/bash по исходникам + подагенты) и `report`.
+- Браузер — настоящий headless Chromium, но управление не скриншотами, а текстовым `snapshot`
+  (YAML-дерево доступности с `ref` вида `e19`): `playwright-cli snapshot`, `fill e19 "..."`,
+  `click e29`, `eval "() => location.href"`, `cookie-list`, `network`, `state-save`. Скриншоты редки —
+  токен-экономично и устойчиво для SPA (JS-роутинг, редиректы, CSRF-куки видны как в обычном браузере).
+- Стелс: `cli.config.json` (`--disable-blink-features=AutomationControlled`, `ignoreDefaultArgs:
+  --enable-automation`) + `initScript` `scripts/stealth.js` (удаление `navigator.webdriver`, подмена
+  plugins/UA/viewport/locale).
+- После `validate-authentication` состояние сессии сохраняется в `<workspace>/.shannon/auth-state.json` —
+  следующие агенты его переиспользуют.
+- `$username`/`$password`/`$totp` из `authentication` подставляются прямо в промпты агентов
+  (`prompt-manager.buildLoginInstructions`) — поэтому агенты шлют и curl/python-запросы к API от
+  имени вошедшего пользователя, беря cookies/CSRF из браузерного контекста.
+- Основная масса проверок инъекций/доступа/SSRF — прямой HTTP (`curl`, `python` в bash);
+  доказательства — пары запрос/ответ в `*_exploitation_evidence.md`.
+- Ограничения: тяжёлые страницы (большие таблицы, графики) раздувают текстовый snapshot; canvas-only
+  интерфейсы и логика, не выразимая в HTTP-запросе, видны плохо; MFA — через `totp_secret`/`email_login`;
+  WAF/капча тормозят. Сниффера трафика нет — сеть смотрится через `playwright-cli network` и исходники.
+- SPA с hash-роутингом: адреса вида `https://host/#/path`; прямой заход на `/path` отдаёт 404 от nginx
+  (SPA отдаётся только с `/`) — в конфиге и задачах указывать URL с `#/`.

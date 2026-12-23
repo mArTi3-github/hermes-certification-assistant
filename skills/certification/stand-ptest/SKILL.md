@@ -1,7 +1,7 @@
 ---
 name: stand-ptest
 description: "Развёртывание Shannon, пентест веб-приложения, HTML-отчёт."
-version: 1.0.0
+version: 1.1.0
 author: mArTi3-github
 license: MIT
 platforms: [linux]
@@ -83,11 +83,40 @@ bash scripts/check-env.sh --install  # доустановит docker.io + docker
    и передаются `-r`. OpenAPI/документацию класть внутрь этого каталога (агенты читают всё
    смонтированное `:ro`; Entry Point Mapper прямо ищет OpenAPI/Swagger/GraphQL/JSON Schema),
    дополнительный контекст — в `description`, `rules`, `report.guidance`.
+   **Цель по HTTPS с самоподписанным сертификатом** (стенд с собственным УЦ): preflight Shannon
+   проверяет URL методом HEAD с `rejectUnauthorized: false`, поэтому его это не ломает, а вот
+   браузер воркера (playwright-cli) на такое соединение выдаёт `chrome-error` и агенты не увидят
+   страницу входа. Лечится без пересборки образа: после старта скана (~20–40 с) дождаться
+   `<workspace>/.shannon/.playwright/cli.config.json` и дописать в него
+   `browser.contextOptions.ignoreHTTPSErrors: true` (сохранив `initScript` и остальные ключи) —
+   готовый скрипт `scripts/inject-tls-config.sh <имя-workspace>`. Файл, положенный в каталог `-r` до старта, бесполезен: эта папка
+   перекрывается bind-mount'ом (см. Pitfalls). Проверка до прогона: `playwright-cli open <URL>` в образе
+   воркера (rw-монтирование каталога, `--user $(id -u):$(id -g)`, `--security-opt seccomp=unconfined`) —
+   snapshot должен показать страницу входа, а не `Privacy error`. `node fetch()` из контейнера на
+   такой стенд падает `DEPTH_ZERO_SELF_SIGNED_CERT` — не показатель: Shannon проверяет цель через
+   http/https-модуль.
 4. **Ключ** не печатать и не передавать в командной строке: `scripts/shannon-run.sh` берёт его из
    env-файла Hermes (`~/.hermes/.env`) по имени переменной (`PTEST_API_KEY_VAR`, по умолчанию
    `DEEPSEEK_API_KEY`) и экспортирует `SHANNON_AI_API_KEY` только в окружение процесса.
+   На PT-шлюзе ключ провайдера лежит в `.env` **профиля** под именем вида
+   `HERMES_PROVIDER_<...>_API_KEY`, а `DEEPSEEK_API_KEY` из `~/.hermes/.env` шлюз отвергает:
+   задавать `PTEST_ENV_FILE=<профиль>/.env PTEST_API_KEY_VAR=HERMES_PROVIDER_..._API_KEY`.
    `SHANNON_FORWARD_HOSTS=false` (по умолчанию в скрипте) отключает проброс `/etc/hosts` хоста —
    при тысячах записей XDR-синкхолинга иначе CLI добавит их все как `--add-host`.
+5. **Учётные данные цели и признак входа.** Пароль в чат не принимается и в командной строке не
+   появляется: заказчик кладёт файл (шара, 600-файл), а
+   `scripts/creds-to-config.py --creds <файл> --template <шаблон> --role admin --out config.yaml`
+   подставляет логин/пароль в шаблон и пишет конфиг с правами 600, печатая только логин и длину
+   пароля. До 1,5–3-часового прогона проверить дёшево: (а) пробой API на 10 строк — `POST` логина с
+   сохранением cookie → `GET` профиля → видит ли эта роль админские разделы (оператору — 403);
+   (б) `--validate-auth` (реальный вход браузером, ~1 мин). `success_condition` не угадывать: брать
+   текст элемента, видимого только после входа (пункт меню, заголовок) из i18n-ресурсов SPA
+   (`libs/i18n-resources/<локаль>/*.json` или аналог); `url_contains` на hash-роутинге плох — `#/`
+   есть и на странице логина.
+6. **Вторая роль (разграничение доступа, ФБ1)** — отдельный прогон с отдельным конфигом
+   (`config-operator.yaml`) и своим `rules.focus` на административные эндпоинты (`/users`, `/roles`,
+   `/settings`, `/sensors`, `/replists`, профиль), `rules_of_engagement` те же. Два воркера с
+   браузерами на 4 vCPU параллельно не запускать — только последовательно, после завершения первого.
 
 ## Шаг 3. Корпоративный TLS (если шлюз использует свой УЦ)
 
@@ -118,6 +147,10 @@ commit (`--entrypoint sleep` попадёт в образ → воркер па�
 PTEST_API_KEY_VAR=<VAR> SHANNON_AI_MODEL=<provider>:<id> scripts/shannon-run.sh start \
   -u http://host.docker.internal:3000 -r <каталог-исходников> \
   -c ./config.yaml --models-config ./models.json -w smoke-01 --validate-model
+# проверка входа по authentication из конфига (без пентеста, ~1–2 мин)
+PTEST_API_KEY_VAR=<VAR> SHANNON_AI_MODEL=<provider>:<id> scripts/shannon-run.sh start \
+  -u http://host.docker.internal:3000 -r <каталог-исходников> \
+  -c ./config.yaml --models-config ./models.json -w auth-01 --validate-auth
 # полный прогон — в фоне, с уведомлением по завершении
 PTEST_API_KEY_VAR=<VAR> SHANNON_AI_MODEL=<provider>:<id> scripts/shannon-run.sh start \
   -u http://host.docker.internal:3000 -r <каталог-исходников> \
@@ -126,7 +159,14 @@ PTEST_API_KEY_VAR=<VAR> SHANNON_AI_MODEL=<provider>:<id> scripts/shannon-run.sh 
 
 - `scripts/shannon-run.sh status` — чек-лист фаз (Preflight, Pre-Recon, Recon, Vulnerability
   Analysis, Exploitation, Reporting) с длительностями и ссылкой на Temporal workflow; первое, что
-  смотреть при вопросе «где скан». `logs`, `logs --agent <имя>`, `logs --list-agents` — живой лог.
+  смотреть при вопросе «где скан». `status`/`logs` не требуют `SHANNON_AI_MODEL` и ключа.
+  `logs`, `logs --agent <имя>`, `logs --list-agents` — живой лог.
+- `--validate-model` и `--validate-auth` работают только с **свежим** workspace: на существующем
+  имени CLI отказывает (`needs a fresh workspace`) — для повторной проверки входа брать новое
+  имя (`-w auth-02`). При резюме (`start` с тем же `-w`) Preflight и Authentication прогоняются
+  заново (~1 мин), готовые фазы помечаются `skipped`, перезапускаются только упавшие агенты;
+  TLS-правка `.playwright/cli.config.json` в воркспейсе сохраняется, для нового воркспейса (вторая
+  роль) её ставят заново — `scripts/inject-tls-config.sh <имя>`.
 - Temporal Web UI — `http://127.0.0.1:8233` (только loopback: браузером на ВМ или
   `ssh -L 8233:127.0.0.1:8233 user@<ВМ>`): activities, ретраи, ошибки, event history; находок нет.
 - `bash failed`/`write failed` с миллисекундами в `workflow.log` — шум внутри цикла агента (например,
@@ -170,6 +210,15 @@ OUT=output/stand-ptest-<дата>; mkdir -p "$OUT"; WS=~/.shannon/workspaces/<и
 критичности и классам), нет английских заголовков находок (все `_ru: true`), блоки кода PoC
 совпадают с исходными (скрипт перевода это гарантирует), HTML открывается без внешних запросов.
 
+### Сводный отчёт по двум прогонам (роли)
+
+Нужен один дедуплицированный HTML по нескольким прогонам — образец скрипта
+(`build_consolidated_html.py`: `--admin reports/<a>/report.json --operator reports/<o>/report.json
+-o output/<продукт>_…html`; приложения А — таблица 6, Б — WSTG, В — карта дедупликации; карты
+`CLUSTERS`/`WSTG_MAP` правятся под продукт, `--redact-from` чистит пароли из PoC) зашит под
+продукт и лежит в каталоге проекта, не в скилле. Правила сведения, состав приложений и
+пример — `references/report-html.md`, раздел 4.
+
 ## Шаг 6. Комплект и что дальше
 
 Сохранить рядом: HTML-отчёт, `findings_src.json`, `findings_ru.json`, `config.yaml`, `models.json`
@@ -177,6 +226,36 @@ OUT=output/stand-ptest-<дата>; mkdir -p "$OUT"; WS=~/.shannon/workspaces/<и
 `agents/*.log`, `scratchpad/`), при необходимости — `docker inspect` образа. Это доказательная
 база к отчёту; для п. 5.3 методики к ней добавляются скриншоты по PoC и разметка ложных
 срабатываний. При исправлениях — повторный прогон и сравнение с прошлым `findings_ru.json`.
+
+Забрать артефакты прогона к себе:
+
+```bash
+mkdir -p reports/<имя> && rsync -a --exclude='.git' \
+  ~/.shannon/workspaces/<имя>/.shannon/deliverables/ reports/<имя>/
+```
+
+`-o <каталог>` у `start` копирует `deliverables` сам, но тогда тот же `-o` обязателен при каждом
+резюме (иначе CLI откажет) — ручной `rsync` после завершения проще; `rm -rf` в автономном ходе
+может быть заблокирован, поэтому чистят исключением при копировании, а не удалением. В отчёте
+Shannon: `comprehensive_security_assessment_report.md` (текст заказчику), `.pdf` (производный
+артефакт, в `report_finalization_manifest.json` помечен `derived_uncommitted`), `report.json`
+(структурированные находки: `"severity": "critical|high|medium|low"` — считать через
+`search_files`), `report.sarif`, `*_exploitation_evidence.md` (пары запрос/ответ),
+`*_analysis_deliverable.md`, `recon_deliverable.md`, `entrypoint-map.md`.
+
+## Шаг 7. Перепроверить находку на стенде и сделать пошаговый HTML-отчёт
+
+Две сессии (атакующий/жертва) в разных профилях; сессию подставить cookie через CDP
+(`Security.setIgnoreCertificateErrors`, `Network.setCookie`; драйвер видимого Chrome —
+`scripts/cdp.mjs`). Зафиксировать состояние «до», затем триггер: хранимая XSS в виртуализированной
+таблице стреляет только на отрисованной строке — сузить поиском и прокрутить грид; маркер проверять
+в консоли или видимо — `document.title` (меняется без DevTools). Escalation подтверждать запросом к
+API (появился ли объект, пускает ли в админский эндпоинт). После показа убирать созданное и удалять
+строки журнала с payload — иначе они стреляют при каждом открытии. Диалог `alert` блокирует
+страницу (снимок экрана — до закрытия, закрывать `dialog accept` или клавишей). Скриншоты шагов →
+JSON-спецификация → `scripts/build_demo_report.py --spec steps.json --shots <каталог> --out <…html>`
+(самодостаточный HTML с base64-картинками). Пошагово, ограничения пейлоада, уборка, текст ответа
+заказчику — `references/finding-reproduction.md`.
 
 ## Pitfalls
 
@@ -189,9 +268,56 @@ OUT=output/stand-ptest-<дата>; mkdir -p "$OUT"; WS=~/.shannon/workspaces/<и
   показывает только «provider rejected the model request with a non-retryable error». Карта:
   `{"off": null, "minimal": "low", "low": "low", "medium": "low", "high": "high", "xhigh": "xhigh", "max": "max"}`.
 - **Диагностика ошибок провайдера.** `SHANNON_DEBUG_PROVIDER_ERRORS=1` текст ошибки в воркспейс не
-  выводит; надёжнее — отдельный mjs-скрипт на pi-session (`createModelRuntime`/`resolveModel`/
-  `createAgentSession`), смонтированный в `/app/apps/worker/` (рядом с node_modules), печатающий
+  выводит; надёжнее — отдельный mjs-скрипт на pi-session (`createModelRuntime`/`resolveModel`/`createAgentSession`), смонтированный в `/app/apps/worker/` (рядом с node_modules), печатающий
   `message.errorMessage` события `turn_end`. Приём — в `references/shannon-deployment.md`.
+- **«API key validation failed: The provider rejected the model request with a non-retryable error»**
+  на префлайте — это чаще не про модель, а про ключ: у ptgate рабочий ключ лежит в `.env` профиля
+  как `HERMES_PROVIDER_<...>_API_KEY`, а `DEEPSEEK_API_KEY` из `~/.hermes/.env` шлюз отвергает
+  (`PTEST_ENV_FILE` + `PTEST_API_KEY_VAR`). В воркспейсе причина не пишется — перезапустить с
+  `--keep-container` и смотреть `docker logs shannon-worker-…`.
+- **Схема `config.yaml` закрытая** (`/app/apps/worker/configs/config-schema.json` в образе):
+  `exploit` и `agentic_sast.enabled` — строки `"true"`/`"false"`, у правил `rules[].type` +
+  `rules[].value` (ключ `path` переименован в `value`, парсер об этом предупреждает),
+  `authentication` требует `login_type`, `login_url`, `credentials`, `success_condition`
+  (`url_contains` / `url_equals_exactly` / `element_present` / `text_contains`). Длина текстовых
+  полей ограничена: `description` и `report.guidance` — 500 символов, `rules_of_engagement` — 1000.
+  Подстановки переменных окружения в конфиге нет — пароль входа целевого приложения лежит в самом
+  файле (права 600), получать его лучше из отдельного 600-файла/формы, а не из чата.
+  Плейсхолдеры вида `<...>` в `credentials` парсер отклоняет (`potentially dangerous pattern: [<>]`),
+  и в реальном пароле символов `<` и `>` быть не должно — для такого пароля нужна другая учётная запись
+  или смена пароля; для проверки схемы ставить осмысленную заглушку.
+- **`.playwright` в каталоге цели перекрывается монтированием.** Воркер биндит
+  `<workspace>/.shannon/.playwright` поверх `/repos/<цель>/.playwright`, поэтому файл, положенный в
+  исходники (`-r`) до старта, не видно. Shannon при старте сам пишет туда stealth-конфиг
+  (`cli.config.json` + `scripts/stealth.js`) — в него и надо дописать
+  `browser.contextOptions.ignoreHTTPSErrors: true` (подождать появления каталога ~20–40 с после старта,
+  правка видна контейнеру сразу — bind-mount). Альтернатива: агент сам копирует конфиг в `/tmp` и открывает
+  `playwright-cli open --config=/tmp/...` (так он и делает, если забыть).
+- **`agentic_sast.enabled: "true"` без `.git` в каталоге цели.** Шаг падает сразу: в логах воркера
+  `Agentic SAST received invalid input` (REPOSITORY_HEAD) — архив исходников часто без `.git`.
+  Либо `git init && git add -A && git commit` в `-r` (дороже по времени/диску), либо `enabled: "false"`;
+  иначе в статусе остаётся `x Agentic SAST failed` и скан помечается `partial`.
+- **Провайдер отказал на середине скана (квота/лимит токенов).** Признаки: несколько агентов
+  (и даже report за 264 мс) падают практически одновременно с `AGENT_EXECUTION_FAILED`, в
+  `.shannon/deliverables/error.log` — `"providerCategory":"context_limit","retryable":false`,
+  в статусе — `Why this scan is partial: … could not be fully assessed`. Это не обязательно про
+  контекст модели: у шлюза может кончиться почасовая/суточная квота токенов. Лечение — тот же
+  `start` с тем же `-w <имя>` (и тем же `-u`, `-c`, `--models-config`, без `-o`): CLI видит
+  существущую workspace и **авторезюмирует** (`<ws>_resume_<ts>`), Pre-Recon/Recon/Vulnerability
+  пропускаются, перезапускаются только упавшие агенты; частичные находки уже в `deliverables`.
+  Готовые фазы помечаются `skipped`, `start -w` требует совпадения URL и состояния текущей версии.
+- **Один и тот же недостаток в прогонах admin и operator имеет разные ID и разную критичность** —
+  сводить по смыслу (эндпоинт + код-символы + `overview`), а не по номеру; объединённая находка
+  получает максимальную критичность, а per-run тексты сохраняются в свёрнутом блоке.
+- **Пароль входа остаётся в логах и в самих отчётах Shannon.** `workflow.log`, `.shannon/agents/*.log`,
+  `--follow`-лог (строка `fill .*"<пароль>"`), но также `report.json`,
+  `comprehensive_security_assessment_report.md` и `report.sarif`: в блоках PoC Shannon пишет
+  реальные значения (`{"password":"<реальный>"}`, `"password": "<реальный>"` в JSON-доказательствах),
+  а не плейсхолдеры. Производный HTML обязан их вычищать — замена всех вхождений значений
+  на `***` при экранировании (`--redact-from <файл учётки>` в сборщике отчёта, по умолчанию берётся
+  тот же файл), после сборки проверять подсчётом вхождений значения из файла учётки (0). PDF (`derived_uncommitted`)
+  вычистить нельзя — не сдавать или пересобирать из очищенного MD; первичные `.md`/`.json`/`.sarif`
+  перед передачей чистить вручную.
 - **`docker build` зависает на образе 3,6 ГБ** (legacy builder, buildx нет) → `docker commit`;
   `--entrypoint sleep` при создании контейнера портит образ (см. Шаг 3).
 - **`SHANNON_FORWARD_HOSTS=false`** обязателен при большом `/etc/hosts` на хосте.
@@ -213,6 +339,14 @@ OUT=output/stand-ptest-<дата>; mkdir -p "$OUT"; WS=~/.shannon/workspaces/<и
 - `scripts/build-ca-image.sh` — локальный образ Shannon с корпоративными CA (docker commit, проверки).
 - `scripts/shannon-run.sh` — обёртка `npx @keygraph/shannon@<версия>`: ключ из env-файла, модель,
   `SHANNON_FORWARD_HOSTS=false`.
+- `scripts/inject-tls-config.sh` — ждёт `cli.config.json` воркспейса и ставит `ignoreHTTPSErrors: true`
+  (цели с самоподписанным сертификатом).
+- `scripts/creds-to-config.py` — сборка `config.yaml` из файла учётных данных стенда (шаблон с
+  `{username}`/`{password}`/`{success_value}`; права 600; пароль не печатается; `--role admin|operator`).
+- `scripts/cdp.mjs` — минимальный CDP-драйвер видимого Chrome (goto/eval/evalnet/click/drag/
+  inserttext/key/shot/setcookie/waitdialog/dialog); запуск браузера — в `references/finding-reproduction.md`.
+- `scripts/build_demo_report.py` — сборка пошагового HTML-отчёта воспроизведения находки из
+  JSON-спецификации шагов (`--spec`, `--shots`, `--out`): текст, payload-блоки, скриншоты base64.
 - `scripts/extract_findings.py` — разбор `Security-Assessment-Report.md` Shannon в `findings_src.json`
   (сверка ID с `*_exploit_collector_renumbered.json`).
 - `scripts/translate_findings.py` — перевод полей на русский через OpenAI-совместимый шлюз + привязка
@@ -220,6 +354,9 @@ OUT=output/stand-ptest-<дата>; mkdir -p "$OUT"; WS=~/.shannon/workspaces/<и
 - `scripts/build_report_html.py` — сборка HTML-отчёта (русский; приложения: таблица 6 и WSTG).
 - `assets/models.json.example`, `assets/config.yaml.example` — шаблоны для шлюза и цели.
 - `assets/wstg-checks.json` — каталог проверок OWASP WSTG (ID, русские наименования, покрытие Shannon).
-- `references/shannon-deployment.md` — факты запуска воркера, мониторинг, провайдер, воркспейс.
-- `references/report-html.md` — структура JSON, правила перевода, состав HTML-отчёта.
+- `references/shannon-deployment.md` — факты запуска воркера, мониторинг, провайдер, воркспейс,
+  модель взаимодействия агентов с целью (браузер vs прямой HTTP).
+- `references/finding-reproduction.md` — перепроверка находки на стенде и пошаговый HTML-отчёт:
+  две сессии, cookie через CDP, виртуализированная таблица, диалоги, видимый Chrome, сборка отчёта.
+- `references/report-html.md` — структура JSON, правила перевода, состав HTML-отчёта, раздел 4 — сводный отчёт по двум прогонам и дедупликация.
 - `references/shannon-run-results.md` — пример полного прогона (Juice Shop 20.5.0): тайминги, 62 находки.
