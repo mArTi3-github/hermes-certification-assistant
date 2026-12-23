@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.66.0 — 2026-12-23
+
 - 2026-12-23 — stand-ptest: пентест по ролям, сводный HTML, TLS-конфиг и учётные данные; corpus-methodologist, document-base: сроки и редакции; hermes-agent-notes, profile-contribution: заметки ревью (mArTi3-github)
 - 2026-12-22 — profile-contribution: заметки куратора по ревью чужой ветки (новый скилл, разделители README, сверка утилит) (mArTi3-github)
 
