@@ -1,7 +1,7 @@
 ---
 name: stand-crc
 description: "Съём КС исполняемых файлов продукта на тестовом стенде."
-version: 1.1.0
+version: 1.0.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -42,7 +42,7 @@ SSHPASS=$(awk -F'root/' '/ssh access/{print $2}' stand_info.txt | tr -d ' \r\n')
 sshpass -e ssh -o StrictHostKeyChecking=accept-new root@<ip>
 ```
 
-Локально нужен `sshpass` (`sudo apt install -y sshpass`) — в базовом образе его нет. Общая папка хоста — `/mnt/hgfs/ubuntu-hermes-shared-folder` (если пусто: `sudo vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other -o uid=1000 -o gid=1000`).
+Локально нужен `sshpass` (`sudo apt install -y sshpass`) — в базовом образе его нет. Общая папка хоста — `/mnt/hgfs/<шара>` (имя печатает `vmware-hgfsclient`; если `/mnt/hgfs` пуст: `sudo vmhgfs-fuse .host:/ /mnt/hgfs -o allow_other -o uid=1000 -o gid=1000`). `stand.sh` берёт каталог `stand.crc` на шаре сам (`/mnt/hgfs/*/stand.crc`) либо по `STAND_CRC_SHARE=<путь>`; имя шары в скилл не вшивается — на разных ВМ оно своё.
 
 Общее для обеих частей: утилиты `gostsum`, `sha256sum`; `file` и `xargs` нужны, когда скрипт сам строит список исполняемых файлов. Ставятся: `apt install gostsum coreutils binutils findutils`. Долгие прогоны запускать через `setsid nohup ... > run.log 2>&1 < /dev/null &` — иначе ssh-сессия висит и обрывается.
 
@@ -71,7 +71,7 @@ sshpass -e ssh -o StrictHostKeyChecking=accept-new root@<ip>
 
 ### Подводные камни A
 
-- **Без `--generate-references` скрипт молча выходит**: `Error: File with product files list ('./reference/<product>_<ver>.files') not found` — в этом режиме он только сверяет с готовым эталоном. Первый прогон на стенде — всегда с флагом; повторные (контроль неизменности) — без него.
+- **Без `--generate-references` скрипт сразу завершается**: `Error: File with product files list ('./reference/<product>_<ver>.files') not found` — в этом режиме он только сверяет с готовым эталоном. Код возврата при этом 0, поэтому судить по строке в логе, а не по `$?`. Первый прогон на стенде — всегда с флагом; повторные (контроль неизменности) — без него.
 - `-o PATH` — родитель: фактически пишет в `PATH/crc_calc_results/<algo>/`.
 - Скрипт при старте делает `rm -rf` на `OUTPUT_DIR` и `tmpdir` — прошлые результаты пропадут, сохранять заранее.
 - Список файлов строится `find | xargs -P nproc | file` по каталогам из `product_directories.list` (ориентир: `/opt` ≈ 86k файлов, ~7 мин на 8 vCPU), затем два последовательных цикла КС (ориентир: ~10k исполняемых файлов ≈ 8 мин).
@@ -105,7 +105,7 @@ sshpass -e ssh -o StrictHostKeyChecking=accept-new root@<ip>
      -m export -r ./reference --add-missed-references \
      -o ./results_docker > run.log 2>&1 < /dev/null &
    ```
-   `-m export` не включает содержимое маунтов (в отличие от `-m cp`) и меньше ест RAM.
+   `-m export` не включает содержимое маунтов (в отличие от `-m cp`); в комментарии скрипта сказано, что `docker cp` быстрее и требует меньше памяти — выбирать по объёму маунтов.
 5. Контроль: `grep -c "^Processing docker container" run.log` (= числу контейнеров), `grep -c Error run.log` (= 0), количество файлов в `reference/{gostsum,sha256sum,file_lists}` (по файлу на образ). Для каждой пары убедиться, что число строк в `.files` = числу строк в `.crc`.
 6. Результат: `reference/file_lists/<image>_<tag>.files`, `reference/<algo>/<image>_<tag>_<algo>_reference.crc` (имя образа с `/`,`:`,`.` → `_`, плюс `_1_` при нескольких контейнерах от одного образа).
 
@@ -118,7 +118,7 @@ sshpass -e ssh -o StrictHostKeyChecking=accept-new root@<ip>
 - Пути в `.crc` относительные, с префиксом `./tmpdir/cur_container_exported_files_dir/...` (чистка путей в скрипте закомментирована). Это нормально: сравнение работает при повторном прогоне тем же скриптом, но по этим путям нельзя искать файлы на хосте.
 - `-o PATH` — снова родитель (`PATH/crc_calc_docker_results/<algo>/`); если в команде написать `-o ./results_docker`, каталог вложится внутрь рабочей папки — безвредно, но выкладывать результаты надо из реального пути.
 - Экспорт идёт последовательно по контейнерам (`docker export` + `tar -xf` + `file` по всем файлам): ориентир — 22 контейнера / ~5 ГБ ≈ 11 мин на 8 vCPU; пик по диску = размер крупнейшего контейнера (в `tmpdir`, чистится после каждого).
-- Скрипт сам вычисляет `REGISTRY_ADDRESS` по плейсхолдеру `<REGISTRY_ADDRESS>`; если в списке его нет, значение не используется — можно не задавать `--registry_address`.
+- Скрипт сам вычисляет `REGISTRY_ADDRESS` по плейсхолдеру `<REGISTRY_ADDRESS>`; если в списке его нет, значение не используется и опцию можно не задавать. Осторожно с именем опции: в самом скрипте она разобрана с опечаткой — `---registry_address` (три дефиса), а `--registry_address` даёт `Unknown option` и `rc=1`.
 
 ---
 
