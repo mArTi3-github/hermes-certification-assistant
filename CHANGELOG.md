@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-24 — stand-ptest: unauth-прогон, авто-ru перевод и скачивание через CDP; profile-contribution: батчевая публикация — версии и имена скиллов в журнале (mArTi3-github)
+
 ## 1.66.0 — 2026-12-23
 
 - 2026-12-23 — stand-ptest: пентест по ролям, сводный HTML, TLS-конфиг и учётные данные; corpus-methodologist, document-base: сроки и редакции; hermes-agent-notes, profile-contribution: заметки ревью (mArTi3-github)

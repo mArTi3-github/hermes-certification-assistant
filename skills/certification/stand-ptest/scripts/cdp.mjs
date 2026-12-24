@@ -149,6 +149,14 @@ async function main() {
     await cdp(ws, 'Page.enable');
     await cdp(ws, 'Page.handleJavaScriptDialog', { accept: args[0] !== 'dismiss' });
     console.log('dialog ' + (args[0] !== 'dismiss' ? 'accepted' : 'dismissed'));
+  } else if (cmd === 'dl') {
+    const dir = args[0];
+    try {
+      await cdp(ws, 'Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true });
+    } catch (e) {
+      await cdp(ws, 'Page.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
+    }
+    console.log('download dir ' + dir);
   } else if (cmd === 'shot') {
     const file = args[0] || '/tmp/shot.png';
     const r = await cdp(ws, 'Page.captureScreenshot', { format: 'png' });
