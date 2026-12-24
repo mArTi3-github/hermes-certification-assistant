@@ -1,7 +1,7 @@
 ---
 name: stand-cscan
 description: "Проверка конфигурации модулей и контейнеров на стенде."
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -32,8 +32,11 @@ metadata:
 Два обязательных элемента; если чего-то нет — спросить до начала работы:
 
 1. **Креды на стенд** — адрес, учётная запись, способ входа. Пароль в чат и в отчёт не
-   выводится; на этой ВМ `sshpass` нет, поэтому пароль передаётся ssh через `SSH_ASKPASS`
-   (скрипт-эхо читает переменную окружения, сам пароль в файл не пишется).
+   выводится. Способ передачи: проверить `command -v sshpass`; есть — `sshpass -e` с паролем
+   в переменной `SSHPASS` (в аргументах командной строки пароля нет); нет — `SSH_ASKPASS`-скрипт
+   с `SSH_ASKPASS_REQUIRE=force` (скрипт-эхо читает переменную окружения, сам пароль в файл не
+   пишется). В одном `stand_info.txt` может быть несколько стендов (сервер + атакующий узел и
+   т. п.) — проверять все, по отчёту на каждый.
 2. **Описание задачи** — что проверяем: отдельные модули, контейнеры или оба; какой продукт,
    ограничения по объёму и срокам.
 
@@ -73,13 +76,23 @@ metadata:
    `kubectl version --client` / `kubectl get nodes` (доступ к кластеру — Kubernetes есть).
    Результат описать пользователю одной строкой: что установлено и что будет запущено.
    Оба стека — уточнить, гнать обе утилиты или одну. Ни одного — отчёт по правилу 1.
-4. **Docker → docker-bench-security.**
+4. **Docker → docker-bench-security.** Клон — от обычного пользователя в его домашний каталог,
+   прогон — под root: `docker ps` под непривилегированным пользователем отвечает `permission
+   denied ... docker.sock`. Если `sudo -n true` не проходит, пароль sudo (обычно тот же, что
+   SSH) подаётся в stdin первой строкой: `-p ""` убирает приглашение из stderr, `< /dev/null`
+   не даёт скрипту читать остаток stdin.
 
    ```bash
-   git clone https://github.com/docker/docker-bench-security.git
-   cd docker-bench-security
-   sh docker-bench-security.sh -b > ./cscan_report.txt 2> ./cscan_report.err
+   git clone https://github.com/docker/docker-bench-security.git   # в ~ пользователя
+   # PW — пароль из окружения, текстом в команду не подставляется:
+   printf '%s\n' "$PW" | SSHPASS="$PW" sshpass -e ssh <учётка>@<стенд> \
+     'sudo -S -p "" sh -c "cd /home/<учётка>/docker-bench-security && \
+      sh docker-bench-security.sh -b < /dev/null > ./cscan_report.txt 2> ./cscan_report.err"'
    ```
+
+   **Путь в `cd` только абсолютный:** внутри `sudo sh -c "cd ~/..."` тильда разворачивается в
+   `/root` (sudo сбрасывает HOME) → `cd: /root/docker-bench-security: Нет такого файла или
+   каталога`, `rc=1`, отчёта нет.
 
    Готовый отчёт — `cscan_report.txt` (txt). **`-b` обязателен:** без него скрипт пишет в
    stdout ANSI-последовательности цветов даже при перенаправлении в файл
@@ -121,8 +134,11 @@ metadata:
    необходимости `sudo cp`) положить отчёт, забрав его со стенда (`scp <учётка>@<стенд>:<путь>
    $TMPDIR/cscan_report.<txt|html>` либо `ssh … 'cat <путь>' > <локальный>`), сверить
    `sha256sum` на стенде и на шаре, и продублировать вложением в чат:
-   `MEDIA:/абсолютный/путь/cscan_report.<txt|html>`. Готово, когда отчёт лежит на шаре,
-   хеши совпали, вложение в чате открывается.
+   `MEDIA:/абсолютный/путь/cscan_report.<txt|html>`. Если `stand_info.txt` лежит в подкаталоге
+   задачи шары (`<шара>/<задача>/stand_info.txt`), каталог сдачи — `<шара>/<задача>/cscan-report/`.
+   Стендов несколько — по файлу на стенд с именем хоста: `cscan_report_<hostname>.<txt|html>`,
+   в чат вложением каждый файл. Готово, когда отчёт лежит на шаре, хеши совпали, вложение в чате
+   открывается.
 
 ## Частые ошибки
 
@@ -134,14 +150,17 @@ metadata:
 | на стенде `findmnt` не показывает ни одной шары, `/mnt` пуст | шара на этой ВМ: `/mnt/hgfs` (vmhgfs-fuse, монтируется вручную), каталог `/mnt/hgfs/<шара>` |
 | `kubescape: command not found` после install.sh | установка под обычным пользователем в `~/.kubescape/bin`; добавить в `PATH` |
 | `grep -c '^\[WARN\]'` даёт сотни, а предупреждений по пунктам в разы меньше | часть строк `[WARN]` — детали и рекомендации под проверкой, а не проверки: считать только строки с номером пункта (`^\[(PASS\|WARN\|NOTE\|FAIL)\] \d+(\.\d+)*`), а итоговые числа брать из Section C (`Checks:`, `Score:`) |
-| `sshpass` на ВМ нет | использовать `SSH_ASKPASS`-скрипт с `SSH_ASKPASS_REQUIRE=force`; сам пароль в файл не писать |
+| `sshpass` на ВМ нет (`command -v sshpass` пусто) | использовать `SSH_ASKPASS`-скрипт с `SSH_ASKPASS_REQUIRE=force`; сам пароль в файл не писать. Если `sshpass` есть — `sshpass -e` с `SSHPASS` в окружении |
+| `sudo sh -c "cd ~/docker-bench-security && …"` → `cd: /root/docker-bench-security: Нет такого файла или каталога` | sudo сбрасывает HOME, `~` = `/root`; путь к клону абсолютный (`/home/<учётка>/docker-bench-security`) |
+| `docker ps` → `permission denied ... docker.sock`, `sudo -n true` → `sudo: a password is required` | демону Docker и docker-bench нужен root, а sudo просит пароль: `sudo -S -p ""` с паролем первой строкой stdin (см. шаг 4) |
 
 ## Verification
 
 - [ ] Доступ на стенд получен; вызовы `git`, docker/kubectl отработали.
 - [ ] Отчёт `cscan_report.txt` или `cscan_report.html` получен на стенде, без ANSI-мусора.
-- [ ] Шара найдена (сначала на стенде, затем на ВМ), отчёт лежит в `<шара>/cscan-report`,
-      `sha256sum` файла на стенде и на шаре совпал.
+- [ ] Шара найдена (сначала на стенде, затем на ВМ), отчёт лежит в `<шара>/cscan-report`
+      (или `<шара>/<задача>/cscan-report`), для нескольких стендов — отдельный файл
+      `cscan_report_<hostname>.<txt|html>` на каждый, `sha256sum` на стенде и на шаре совпал.
 - [ ] Сводка в ответе посчитана из файла отчёта по строкам с номером пункта, а не прикидкой по числу строк с `[WARN]`; итог — `Checks`/`Score` из Section C.
 - [ ] Файл приложен вложением в чат (`MEDIA:`), путь действителен.
 - [ ] Об ошибках и исправлениях на шагах сказано пользователю; креды нигде не напечатаны.

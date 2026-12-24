@@ -17,7 +17,7 @@
 Hermes: он приезжает с установкой и обновляется вместе с Hermes (см. [Что внутри](#что-внутри)).
 
 **Навигация:**
-- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis), [`stand-cscan`](#certificationstand-cscan)
+- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc)
 - **SSDLC:** [`rbpo-regulation-revision`](#ssdlcrbpo-regulation-revision)
 - **Служебные:** [`profile-contribution`](#serviceprofile-contribution), [`profile-audit`](#serviceprofile-audit), [`skill-refine`](#serviceskill-refine), [`interview`](#serviceinterview), [`task-clarification`](#servicetask-clarification), [`hermes-agent-notes`](#servicehermes-agent-notes), [`session-miss-mining`](#servicesession-miss-mining)
 - **Методология:** [`document-analysis`](#methodologydocument-analysis), [`document-base`](#methodologydocument-base), [`corpus-methodologist`](#methodologycorpus-methodologist), [`explanatory-note-argumentation`](#methodologyexplanatory-note-argumentation)
@@ -416,6 +416,33 @@ Hermes: он приезжает с установкой и обновляетс�
 
 **Пример промпта**
 > Проведи проверку cscan на стенде: IP <адрес>, пользователь <учётка>, пароль — в vault. Отчёт положи на шару и приложи вложением в чат.
+
+---
+
+### certification/stand-crc
+
+**Описание**
+
+Съём эталонных контрольных сумм (`gostsum`, `sha256sum`) исполняемых файлов продукта на тестовом стенде ФСТЭК: часть A — файлы на хосте (`/opt/...`), часть B — исполняемые файлы внутри запущенных docker-контейнеров; повторная сверка с готовыми эталонами и параллельный съём нескольких стендов.
+
+**Вход**
+- **Обязательно:** `stand_info.txt` с доступом к стенду (IP и строка `ssh access: root/<пароль>`); каталоги продукта или готовый `product_directories.list`; имя продукта и точная версия (спрашиваются у пользователя).
+- **Опционально:** для части B — готовый `product_images.list` (иначе собирается на стенде из запущенных контейнеров); режим повторной сверки с эталонами; отдельный `stand_info.txt` в подпапке на каждый стенд.
+
+**Выход**
+
+Эталоны и результаты прогона: `reference/<product>_<ver>.files` и `reference/<algo>/<product>_<ver>_<algo>_reference.crc` для части A, `reference/file_lists/<image>_<tag>.files` и `reference/<algo>/<image>_<tag>_<algo>_reference.crc` для части B, `results/.../<algo>/*.crc`, журнал `run.log`; локально — комплекты, разложенные по стендам и не смешанные между частями A и B, со сверенными `sha256sum`.
+
+**Алгоритм работы**
+1. Уточнить, какие части нужны (A/B), имя продукта и точную версию; проверить инструменты стенда (`gostsum`, `sha256sum`, `file`, `xargs`, `docker` для части B).
+2. Скопировать `scripts/crc_calc.sh` (или `scripts/crc_calc_docker.sh`) из скилла на стенд, подготовить `reference/` с `product_directories.list`.
+3. Часть A: прогон с `--generate-references --crc-calc-type executables` (первичный съём) или без флага (сверка с эталоном).
+4. Часть B: собрать `product_images.list` из запущенных контейнеров (`scripts/mk_images_list.py`), проверить разрешимость имён, прогон с `--add-missed-references -m export`.
+5. Контроль по `run.log` (число контейнеров/файлов, `Error` = 0) и равенству числа строк `.files` и `.crc`; скачать эталоны и сверить `sha256sum` на обеих сторонах.
+6. Несколько стендов — параллельно, подпапка на роль и доступ через `scripts/stand.sh run|put|get|ip <роль>`.
+
+**Пример промпта**
+> Сними эталонные контрольные суммы продукта <продукт> версии <версия> на стенде: данные доступа в `<папка>/stand_info.txt`, каталог продукта — `/opt`. Нужны части A и B.
 
 ## SSDLC
 
