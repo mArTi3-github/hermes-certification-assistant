@@ -15,7 +15,10 @@
   - блоки кода ```...``` в exploitation_steps и proof_of_impact должны совпасть с исходником
     посимвольно, иначе батч переспрашивается, а при повторе скрипт завершается ошибкой;
   - wstg-идентификаторы проверяются по каталогу;
-  - результат пишется после каждого батча — оборванный прогон продолжается с места остановки.
+  - результат пишется после каждого батча — оборванный прогон продолжается с места остановки;
+  - текст, уже написанный по-русски (Shannon может следовать инструкции «report.guidance: язык —
+    русский»), через LLM не переводится: поля остаются дословно из исходника, а у LLM запрашивается
+    только привязка WSTG (`--no-auto-ru` отключает эту проверку и гонит всё через перевод).
 
 Ключ берётся из переменной окружения (PTEST_LLM_API_KEY / SHANNON_AI_API_KEY / DEEPSEEK_API_KEY)
 или из env-файла Hermes (--env-file, --api-key-var); в вывод не печатается.
@@ -74,6 +77,32 @@ def code_blocks(text: str):
 
 def blocks_equal(a: str, b: str) -> bool:
     return sorted(code_blocks(a)) == sorted(code_blocks(b))
+
+
+def _strip_code(text: str) -> str:
+    return CODE_BLOCK_RE.sub(" ", text or "")
+
+
+def cyr_share(text: str):
+    """(долякириллицы среди букв вне блоков кода, число букв)."""
+    t = _strip_code(text)
+    cyr = len(re.findall(r"[а-яА-ЯёЁ]", t))
+    lat = len(re.findall(r"[A-Za-z]", t))
+    total = cyr + lat
+    return (cyr / total if total else 0.0), total
+
+
+def already_russian(text: str, threshold: float = 0.5, min_letters: int = 40) -> bool:
+    share, total = cyr_share(text)
+    return total >= min_letters and share >= threshold
+
+
+def finding_text(f: dict) -> str:
+    return "\n".join(str(f.get(k) or "") for k in TRANSLATED_FIELDS)
+
+
+def finding_is_russian(f: dict) -> bool:
+    return already_russian(finding_text(f))
 
 
 def call_llm(base_url: str, key: str, model: str, messages, timeout: int):
@@ -192,6 +221,61 @@ def translate_batch(base_url, key, model, timeout, src_findings, catalog, attemp
     return result
 
 
+def wstg_only_batch(base_url, key, model, timeout, src_findings, catalog):
+    """Текст находок уже по-русски: у LLM запрашивается только привязка WSTG."""
+    checks = "\n".join(f"- {c['id']}: {c['name']}" for c in catalog["checks"])
+    sys_prompt = (
+        "Ты — эксперт по OWASP Web Security Testing Guide (WSTG). Тексты находок уже даны на русском, "
+        "переводить ничего не нужно. Для каждой находки подбери 1–3 наиболее подходящих теста WSTG "
+        "из каталога (только ID из каталога, например [\"WSTG-INPV-01\"]). Если соответствия нет — []. "
+        "Ответ — строго один JSON-объект без пояснений: "
+        "{\"findings\": [{\"id\": \"...\", \"wstg\": [\"WSTG-...\"]}]}.\n\nКаталог WSTG:\n" + checks
+    )
+    payload = {"findings": [{
+        "id": f.get("id"), "class": f.get("class"), "severity": f.get("severity"),
+        "title": str(f.get("title") or ""),
+        "overview": str(f.get("overview") or "")[:3000],
+        "impact": str(f.get("impact") or "")[:1500],
+    } for f in src_findings]}
+    raw = call_llm(base_url, key, model,
+                   [{"role": "system", "content": sys_prompt},
+                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}], timeout)
+    try:
+        data = extract_json(raw)
+    except Exception as e:
+        raise ValueError(f"не удалось разобрать JSON ответа: {e}; начало: {raw[:200]!r}")
+    out = data.get("findings") if isinstance(data, dict) else data
+    if not isinstance(out, list):
+        raise ValueError("ожидался список findings")
+    by_id = {str(item.get("id")): item for item in out if isinstance(item, dict) and item.get("id")}
+    valid_ids = {c["id"] for c in catalog["checks"]}
+    result = {}
+    for src in src_findings:
+        item = by_id.get(str(src["id"]))
+        if item is None:
+            raise ValueError(f"нет находки {src['id']} в ответе")
+        wstg = item.get("wstg") or []
+        if isinstance(wstg, str):
+            wstg = [wstg]
+        rec = {k: str(src.get(k) or "").strip() for k in TRANSLATED_FIELDS}
+        rec["wstg"] = sorted({w for w in wstg if w in valid_ids})
+        rec["_ru"] = True
+        result[src["id"]] = rec
+    return result
+
+
+def wstg_only_safe(base_url, key, model, timeout, src_findings, catalog):
+    try:
+        return wstg_only_batch(base_url, key, model, timeout, src_findings, catalog)
+    except ValueError:
+        if len(src_findings) > 1:
+            merged = {}
+            for f in src_findings:
+                merged.update(wstg_only_safe(base_url, key, model, timeout, [f], catalog))
+            return merged
+        raise
+
+
 def translate_batch_safe(base_url, key, model, timeout, src_findings, catalog):
     last = None
     for attempt in (0, 1):
@@ -221,6 +305,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="перевести только первые N непереведённых")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--retranslate", action="store_true", help="игнорировать уже переведённые находки")
+    ap.add_argument("--no-auto-ru", action="store_true",
+                    help="не определять уже русский текст: всё гнать через LLM-перевод даже если поля на русском")
     ap.add_argument("--shard", default="", help="часть k/n (1..n): делить работу между параллельными запусками")
     ap.add_argument("--merge", nargs="+", default=None,
                     help="склеить частичные результаты (findings_ru.part*.json) в -o и выйти")
@@ -272,18 +358,28 @@ def main():
         except Exception as e:
             print(f"старый результат не читается ({e}) — начинаю заново")
 
-    # сводка отчёта (executive summary) — один отдельный запрос
+    auto_ru = not args.no_auto_ru
+    # сводка отчёта (executive summary) — один отдельный запрос (или без него, если уже по-русски)
     if src["meta"].get("summary_en") and not result["meta"].get("summary_ru"):
-        raw = call_llm(args.base_url, key, args.model, [
-            {"role": "system", "content": "Переведи сводку отчёта о тестировании на проникновение "
-                                          "на русский язык. Сохрани все числа, идентификаторы находок "
-                                          "и названия эндпоинтов. Ответ — только переведённый текст."},
-            {"role": "user", "content": src["meta"]["summary_en"]},
-        ], args.timeout)
-        result["meta"]["summary_ru"] = raw.strip()
-        print("сводка переведена")
+        if auto_ru and already_russian(src["meta"]["summary_en"], min_letters=60):
+            result["meta"]["summary_ru"] = src["meta"]["summary_en"].strip()
+            print("сводка уже на русском — запрос к LLM не нужен")
+        else:
+            raw = call_llm(args.base_url, key, args.model, [
+                {"role": "system", "content": "Переведи сводку отчёта о тестировании на проникновение "
+                                              "на русский язык. Сохрани все числа, идентификаторы находок "
+                                              "и названия эндпоинтов. Ответ — только переведённый текст."},
+                {"role": "user", "content": src["meta"]["summary_en"]},
+            ], args.timeout)
+            result["meta"]["summary_ru"] = raw.strip()
+            print("сводка переведена")
 
     pending = [f for f in src["findings"] if f["id"] not in done]
+    if auto_ru:
+        already = [f["id"] for f in pending if finding_is_russian(f)]
+        if already:
+            print(f"уже по-русски (LLM только для WSTG): {len(already)} находок — {', '.join(already[:8])}"
+                  + (" …" if len(already) > 8 else ""))
     if args.limit:
         pending = pending[:args.limit]
     if args.shard:
@@ -313,12 +409,23 @@ def main():
     for i in range(0, len(pending), args.batch):
         batch = pending[i:i + args.batch]
         t0 = time.time()
-        got = translate_batch_safe(args.base_url, key, args.model, args.timeout, batch, catalog)
+        ru_part = [f for f in batch if auto_ru and finding_is_russian(f)] if auto_ru else []
+        en_part = [f for f in batch if f["id"] not in {x["id"] for x in ru_part}]
+        got = {}
+        if en_part:
+            got.update(translate_batch_safe(args.base_url, key, args.model, args.timeout, en_part, catalog))
+        if ru_part:
+            try:
+                got.update(wstg_only_safe(args.base_url, key, args.model, args.timeout, ru_part, catalog))
+            except ValueError as e:
+                print(f"WSTG-запрос не удался ({e}) — перевожу батч обычным путём")
+                got.update(translate_batch_safe(args.base_url, key, args.model, args.timeout, ru_part, catalog))
         for fid, rec in got.items():
             done[fid] = rec
         save()
         ids = ", ".join(f["id"] for f in batch)
-        print(f"[{min(i + args.batch, len(pending))}/{len(pending)}] {ids} — {time.time() - t0:.1f} с")
+        tag = f", из них уже по-русски: {len(ru_part)}" if ru_part else ""
+        print(f"[{min(i + args.batch, len(pending))}/{len(pending)}] {ids} — {time.time() - t0:.1f} с{tag}")
     save()
     if not args.limit:
         result["meta"]["translated"] = True
