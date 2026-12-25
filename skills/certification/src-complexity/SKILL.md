@@ -1,7 +1,7 @@
 ---
 name: src-complexity
 description: Оценка сложности кода (Lizard) и сверка с фаззингом.
-version: 1.0.0
+version: 1.0.1
 author: Hermes Agent
 license: MIT
 platforms: [linux]
