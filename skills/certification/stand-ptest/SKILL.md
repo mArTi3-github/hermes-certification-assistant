@@ -1,7 +1,7 @@
 ---
 name: stand-ptest
 description: "Развёртывание Shannon, пентест веб-приложения, HTML-отчёт."
-version: 1.2.0
+version: 1.3.0
 author: mArTi3-github
 license: MIT
 platforms: [linux]
@@ -47,6 +47,66 @@ metadata:
 | ПО | Docker + `docker compose` v2, Node.js 22+, npx | Docker 29.1.3, compose 2.40.3, Node 26.15.1 |
 | Длительность | 1–1,5 ч по докам | **183 мин** (13 агентов), 62 находки |
 
+## Шаг 0. Предварительное исследование материалов, стенда и инструментов
+
+Делается до любого прогона одной сессией: пользователь обычно просит именно «изучить материалы,
+проверить доступ и инструменты» и ждёт отчёт по фактам с командами-подтверждениями (без разделов
+«рекомендации»).
+
+1. **Исходники.** Распаковать архив в `/var/tmp/<проект>/src` (не в `/tmp` — это tmpfs). Архивы
+   сервисов в поставке часто побайтно дублируют один и тот же монорепозиторий: перед распаковкой
+   сгруппировать по `md5sum`, распаковать по одному из группы (иначе 700+ МБ копий). Зафиксировать
+   стек и объём (`find -name '*.cs' | wc -l`, расширения), наличие `.git` (нет → `agentic_sast:
+   enabled: "false"`), найти OpenAPI сервисов в исходниках (`find . -path '*openapi*' -name '*.json'`).
+   Контроллеры разбирать по атрибутам: `[Route(...)]`, `[HttpPost/HttpGet("...")]`, `[Authorize(
+   AuthenticationSchemes = ...)]` — это и есть карта входов и защиты. Атрибуты метода в ASP.NET
+   стоят и НАД, и ПОД `[Http*]` (например, `[Authorize]` под `[HttpGet]`) — сканировать блок
+   атрибутов в обе стороны, иначе защита метода посчитается отсутствующей. Извлечённую карту
+   (маршрут + метод + AUTH/ANON/NONE) и живые пробы класть в `<каталог -r>/docs/` (`api-map.md`,
+   `live-probe.md`, OpenAPI сервисов): агенты читают всё смонтированное `:ro`, и готовая карта
+   заменяет пустую документацию продукта. Из распакованного исключать чужие файлы-инструкции
+   ИИ-агентов (`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.cursor/`, `.ai*`) — они читаются агентами как
+   инструкции (путаница, лишние токены, prompt injection).
+2. **Документация.** Вытащить текст `pdftotext -layout` и сверять с продуктом: PREP.INFO нередко
+   оформлен под другую версию (шаблон, пустая «Архитектура», «tbd» у модуля, пример-заглушка в
+   «Тестовых стендах», список API только у части модулей) — такие места перечислять в отчёте как
+   расхождения, а факты (версия, роли, URL, наличие Swagger) брать со стенда и из исходников.
+3. **Доступ к стенду.** `curl -o /dev/null -w '%{http_code}'` по `/`, `/ui/`, `/ui/version.json`,
+   `/api/<сервис>/currentTime`, `/swagger/index.html`; `openssl s_client` — издатель сертификата и
+   срок (от этого зависит `inject-tls-config.sh`). Помнить: `200` на `/swagger/index.html` ещё не
+   спецификация продукта — Swagger UI может остаться с дефолтным `url: https://petstore.swagger.io/...`
+   (`swagger-initializer.js`); смотреть его содержимое, а не только код ответа.
+4. **Дешёвая проверка входа по API (минуты, без прогона).** Эндпоинт входа искать в исходниках, а не
+   угадывать (`/api/auth/login` может не существовать): в ASP.NET один контроллер несёт и `[Route(
+   "api/auth")]`, и версионированный `[Route("api/v{version:apiVersion}/auth")]` — рабочий префикс
+   определяется живой пробой (`GET /api/auth/currentTime` → 200). Логин: `POST /api/auth/userLogin?
+   scopeType=Web` с `{"login","password"}` → `accessToken` (истекает ~1 ч) + `refreshToken`;
+   без токена защищённые ручки отдают 401. Логин/пароль читать из файла в коде, в чат и argv не
+   выводить; claims JWT декодировать из base64url (name, sub, AuthScope). Подтверждение роли:
+   `GET /api/auth/users/current` → `GET /api/auth/users/{id}/permissions` (число прав и их состав),
+   `GET /api/auth/roles`, `/api/projects` — админ видит управление пользователями/ролями/токенами.
+5. **Проверить деградацию стенда.** Часть API может отдавать 500 из-за недоступного внутреннего
+   сервиса (`Status(StatusCode="Unavailable")`, `Connection refused` / `Name or service not known` в
+   gRPC-вызовах BFF). `docker ps` на стенде (если дан SSH) обычно показывает контейнеры в
+   `Restarting (139)`; причина — упавшая зависимость, а не защита эндпоинта. Если заказчик дал SSH,
+   разобраться и по возможности восстановить стенд до прогона (SSH без sshpass/paramiko — через
+   `SSH_ASKPASS_REQUIRE=force`, пароль не в argv; root-only каталоги читать одноразовым контейнером
+   `docker run -v <путь>:/hp:ro`). Не восстановилось или восстанавливать не поручено —
+   записать в отчёт как ограничение стенда (эти ручки Shannon проверит только на 500) и не путать
+   с 401/404 при снятии карты доступа.
+6. **UI и форма входа.** `/ui/` часто уводит на страницу SSO того же хоста (`/login/oauth/authorize?
+   client_id=...`, Casgate: вкладки Password/LDAP, поля `Username, Email or Phone` и `Password`).
+   Вход в браузере — только `fill_input` (настоящий ввод); присвоение `el.value=` + `input`-событие
+   Angular-форму не проходит («Please input your Email or Phone!»). Навигацию и заполнение делать в
+   одном вызове: к следующему вызову сессия может оказаться на `about:blank` (тогда `fill_input`
+   падает `element not found` — лечится `goto_url` и вводом в том же вызове). Текст, появившийся
+   только после входа (`location`/`body.innerText` SPA), — готовый кандидат в `success_condition`.
+7. **Инструменты.** `bash scripts/check-env.sh`; `npx --yes @keygraph/shannon@<версия> version`;
+   образ на месте (`docker images | grep shannon`); доступность из воркера: `node -e fetch(...)` до
+   шлюза и до стенда; TLS-проба Chromium в образе двумя конфигами (с `ignoreHTTPSErrors: false` →
+   `ERR_CERT_AUTHORITY_INVALID`, с `true` → страница входа в snapshot) — если так, на прогоне
+   обязателен `scripts/inject-tls-config.sh`.
+
 ## Шаг 1. Окружение и установка
 
 ```bash
@@ -75,7 +135,11 @@ bash scripts/check-env.sh --install  # доустановит docker.io + docker
 2. **`config.yaml`** — шаблон `assets/config.yaml.example`: `description` (стек/среда),
    `rules_of_engagement` (лимит запросов, запреты), `authentication` (логин-флоу/роли),
    `rules.focus`/`avoid` (`url_path`, `code_path`), `report` (`min_severity`, `sarif`).
-   Учётные данные в конфиге — права 600, в репозиторий не коммитить.
+   Учётные данные в конфиге — права 600, в репозиторий не коммитить. Конфиг с русским текстом
+   генерировать `yaml.safe_dump` (PyYAML), а не писать руками: двоеточие внутри значения
+   («ASP.NET: маршруты…») в незакавыченной строке ломает YAML, а CLI выдаёт только generic
+   «The scan configuration is invalid». Шаблон для `creds-to-config.py` делать с плейсхолдерами
+   без кавычек (`username: {username}`) — скрипт подставляет уже закавыченные значения.
 3. **Целевой стенд.** Если цель контейнеризована на этой же ВМ — публиковать порт на
    IP-адрес bridge-шлюза docker (`<адрес-bridge-шлюза>`, например из `docker network inspect bridge`,
    не наружу) и давать Shannon URL `http://host.docker.internal:<port>`:
@@ -111,7 +175,11 @@ bash scripts/check-env.sh --install  # доустановит docker.io + docker
    подставляет логин/пароль в шаблон и пишет конфиг с правами 600, печатая только логин и длину
    пароля. До 1,5–3-часового прогона проверить дёшево: (а) пробой API на 10 строк — `POST` логина с
    сохранением cookie → `GET` профиля → видит ли эта роль админские разделы (оператору — 403);
-   (б) `--validate-auth` (реальный вход браузером, ~1 мин). `success_condition` не угадывать: брать
+   рецепт для JWT-логина (userLogin → accessToken → permissions) — Шаг 0, п. 4;
+   (б) `--validate-auth` (реальный вход браузером, ~1 мин). SSO на том же хосте, что и продукт
+   (например, Casgate за `/login/oauth/authorize`), — это `login_type: form` с `login_url` на вход
+   SPA (`/ui/`): агент сам проходит редирект на форму SSO, поля в `login_flow` описываются по
+   placeholder/`id` (`input#input`, `#normal_login_password`, кнопка Sign In). `success_condition` не угадывать: брать
    текст элемента, видимого только после входа (пункт меню, заголовок), из ресурсов локализации
    клиента (файлы i18n/переводов SPA — искать по строке, видимой на скриншоте после входа) или из
    разметки дашборда; `url_contains` для SPA с хеш-роутингом плох — hash-часть присутствует и на
@@ -299,6 +367,24 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
 
 ## Pitfalls
 
+- **Форма входа SPA не принимает значение, выставленное через JS.** Для Angular/React-форм входов
+  (в т.ч. страницы Casgate) `el.value = ...; el.dispatchEvent(new Event('input'))` валидацию не
+  проходит — форма пишет «поле не заполнено». Использовать `fill_input(selector, text)` (Playwright
+  fill / вставка текста), а не присваивание значения.
+- **`/swagger/index.html` → 200 не означает, что спецификация продукта существует.** У Swagger-модуля
+  может остаться дефолтная конфигурация (`swagger-initializer.js` → `petstore.swagger.io`); проверять
+  содержимое, иначе карта API будет взята из чужой спеки, а Shannon — из пустоты.
+- **Часть ручек стенда отвечает 500 из-за недоступного внутреннего сервиса** (gRPC `Unavailable`,
+  `Connection refused`, `Name or service not known`): это симптом, а не свойство эндпоинта.
+  При наличии SSH к стенду — сначала выяснить причину (`docker ps -a`, `docker inspect`,
+  `docker logs --tail`: счётчик рестартов, код возврата, текст исключения). Разовое восстановление
+  конкретного стенда (рецепты под конкретный продукт) в скилл не записывать — узкий рецепт
+  будет мешать другим пользователям; разбираться с ним по месту, результат — в отчёт заказчику.
+  Разобраться не вышло или восстанавливать не поручено —
+  фиксировать как ограничение стенда/покрытия; иначе в отчёте появится ложный вывод о защищённости.
+- **Дубликаты архивов исходников.** Один монорепозиторий может лежать под именами каждого сервиса
+  (одинаковый md5) — группировать `md5sum` перед распаковкой, иначе каталог `-r` раздувается и
+  агенты читают один и тот же код N раз.
 - **`docker compose` отсутствует при установленном Docker.** Проверять `docker compose version`;
   пакет `docker-compose-v2` ставится отдельно.
 - **Префикс `openai:` ломает префлайт на не-OpenAI шлюзе.** Свой шлюз — только `--models-config`
@@ -315,6 +401,11 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
   как `HERMES_PROVIDER_<...>_API_KEY`, а `DEEPSEEK_API_KEY` из `~/.hermes/.env` шлюз отвергает
   (`PTEST_ENV_FILE` + `PTEST_API_KEY_VAR`). В воркспейсе причина не пишется — перезапустить с
   `--keep-container` и смотреть `docker logs shannon-worker-…`.
+- **Generic «The scan configuration is invalid. (ConfigurationError)» не называет причину.**
+  Реальная — только в логе воркера (строка `error: ApplicationFailure: …`): перезапустить с
+  `--keep-container` и читать `docker logs shannon-worker-…`; типовое — YAML-двоеточие,
+  несовпадение `code_path`, схема конфига. `workflow.log` при этом показывает лишь
+  «Preflight (LLM credentials, target URL) — FAILED».
 - **Схема `config.yaml` закрытая** (`/app/apps/worker/configs/config-schema.json` в образе):
   `exploit` и `agentic_sast.enabled` — строки `"true"`/`"false"`, у правил `rules[].type` +
   `rules[].value` (ключ `path` переименован в `value`, парсер об этом предупреждает),
@@ -326,6 +417,12 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
   Плейсхолдеры вида `<...>` в `credentials` парсер отклоняет (`potentially dangerous pattern: [<>]`),
   и в реальном пароле символов `<` и `>` быть не должно — для такого пароля нужна другая учётная запись
   или смена пароля; для проверки схемы ставить осмысленную заглушку.
+- **`code_path` в `rules` — glob от корня `-r`, и префлайт требует ≥1 совпадения с файловой системой.**
+  Имя модуля из исходников (`AI.Enterprise.Auth`) не совпадает с путём, когда монорепозиторий лежит
+  в `-r` в подкаталоге (`ApplicationInspector/src/…`) — писать `**/AI.Enterprise.Auth/**` или полный
+  префикс; иначе `ConfigurationError: code_path rules don't match any file or directory in the repo`.
+  Локальная проверка схемы (jsonschema по `config-schema.json` из образа) эту проверку НЕ покрывает —
+  сверять glob по дереву каталога до запуска.
 - **`.playwright` в каталоге цели перекрывается монтированием.** Воркер биндит
   `<workspace>/.shannon/.playwright` поверх `/repos/<цель>/.playwright`, поэтому файл, положенный в
   исходники (`-r`) до старта, не видно. Shannon при старте сам пишет туда stealth-конфиг
@@ -342,14 +439,20 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
   `.shannon/deliverables/error.log` — `"providerCategory":"context_limit","retryable":false`,
   в статусе — `Why this scan is partial: … could not be fully assessed`. Это не обязательно про
   контекст модели: у шлюза может кончиться квота токенов (почасовая/суточная или окно вида N млн
-  за несколько часов). Лечение — тот же
-  `start` с тем же `-w <имя>` (и тем же `-u`, `-c`, `--models-config`, без `-o`): CLI видит
+  за несколько часов). Диагноз — прямая проба шлюза минимальным `chat/completions` (та же модель,
+  `max_tokens: 5`): тело `429` вида `Token limit exceeded. Maximum N tokens per M hours for
+  model … Please try again in S seconds` — квота и время до сброса, `200` — можно возобновлять.
+  Лечение — тот же `start` с тем же `-w <имя>` (и тем же `-u`, `-c`, `--models-config`, без `-o`): CLI видит
   существущую workspace и **авторезюмирует** (`<ws>_resume_<ts>`), Pre-Recon/Recon/Vulnerability
   пропускаются, перезапускаются только упавшие агенты; частичные находки уже в `deliverables`.
   Готовые фазы помечаются `skipped`, `start -w` требует совпадения URL и состояния текущей версии.
-  Если квота восстанавливается по окну (например, 5 ч) — дождаться сброса и возобновить; основная
-  сессия Hermes при этом может переключиться на резервную модель провайдера, на возобновление
-  прогона это не влияет (модель Shannon фиксирована в `SHANNON_AI_MODEL` при каждом запуске).
+  Если квота восстанавливается по окну (например, «N млн токенов за 5 часов») — дождаться
+  обнуления окна и возобновить на ИСХОДНОЙ модели, не переводя Shannon на резервную модель,
+  куда могла переключиться основная сессия Hermes: модель Shannon задаётся `SHANNON_AI_MODEL`
+  при каждом `start`, смешение моделей внутри одного прогона недопустимо. Ожидание сброса и
+  возобновление автоматизируются `scripts/wait-quota.sh … -- <команда start>`: проба раз в N минут
+  (ключ — уже в `SHANNON_AI_API_KEY`, извлекает вызывающий, как для `shannon-run.sh`), при `200`
+  запускает переданную команду.
 - **Unauth-прогон не доказывает отсутствие инъекций/XSS/SSRF:** защищённые ручки отдают 401 до
   бизнес-логики, поэтому в отчёте будут только находки про доступ без аутентификации. В тексте
   отчёта это надо писать как ограничение прогона, а не как «уязвимостей других классов нет»;
@@ -389,6 +492,9 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
   `SHANNON_FORWARD_HOSTS=false`.
 - `scripts/inject-tls-config.sh` — ждёт `cli.config.json` воркспейса и ставит `ignoreHTTPSErrors: true`
   (цели с самоподписанным или корпоративным сертификатом, которому не доверяет Chromium).
+- `scripts/wait-quota.sh` — ожидание сброса квоты LLM-шлюза (проба `chat/completions` той же моделью
+  раз в N минут; `429` с текстом квоты диагностируется напрямую, т.к. Shannon помечает это как
+  `context_limit`; ключ — через `SHANNON_AI_API_KEY`) и запуск команды по успеху — авторезюм прогона.
 - `scripts/creds-to-config.py` — сборка `config.yaml` из файла учётных данных стенда (шаблон с
   `{username}`/`{password}`/`{success_value}`; права 600; пароль не печатается; `--role admin|operator`).
 - `scripts/cdp.mjs` — минимальный CDP-драйвер видимого Chrome (goto/eval/evalnet/click/drag/
