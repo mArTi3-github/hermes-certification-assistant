@@ -1,7 +1,7 @@
 ---
 name: stand-crc
 description: "Съём КС исполняемых файлов продукта на тестовом стенде."
-version: 1.0.0
+version: 1.0.1
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -13,6 +13,8 @@ metadata:
 ---
 
 # Контрольные суммы продукта на тестовом стенде
+
+Проверка: **STAND.CRC** (этап STAND) — фиксация контрольных сумм исполняемых файлов.
 
 ## When to Use
 

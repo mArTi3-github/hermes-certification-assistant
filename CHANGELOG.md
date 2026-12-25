@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-25 — Сверка с вики-статьёй «Проверки при сертификации»: коды проверок (Проверка: <КОД>) в 10 SKILL.md; attack-surface-analysis переименован в stand-asa (STAND.ASA, source-based); общий генератор HTML вынесен в certification/tools/md-report-html; единый словарь вердиктов (Соответствует / с замечаниями / Не соответствует / Не подтверждено материалами / Не применимо); dist-fuzz/SKILL.md сжат с переносом грабель в references/pitfalls.md; попутно: service-скиллы (hermes-agent-notes, interview, profile-audit, profile-contribution), session-miss-mining capability_hints (mArTi3-github)
+
 ## 1.70.0 — 2026-12-25
 
 - 2026-12-25 — stand-ptest: шаг 0 предварительного исследования и wait-quota.sh; profile-contribution: проверка вендорских скриптов и значений среды (заметки фоновой ревизии) (mArTi3-github)

@@ -36,13 +36,15 @@
 ## HTML-отчёт
 
 `report.html` собирается из `report.md` скриптом `md_report_to_html.py` (скилл
-`dist-fuzz-check-report`): правка вносится в MD, HTML пересобирается — иначе версии расходятся
+`certification/tools/md-report-html`, вызов — `../tools/md-report-html/scripts/md_report_to_html.py`
+от каталога dist-fuzz): правка вносится в MD, HTML пересобирается — иначе версии расходятся
 и заказчик читает другую редакцию. Требования к странице:
 
 - автономность: стили внутри, без CDN, внешних шрифтов и картинок по ссылке — комплект
   открывают на машине без интернета;
 - имя архива и подпись подвала — через `--footer` (дефолт нейтральный, без имён чужих
-  комплектов): `md_report_to_html.py report.md report.html --footer 'Архив: <code>…</code>'`;
+  комплектов): `../tools/md-report-html/scripts/md_report_to_html.py report.md report.html
+  --footer 'Архив: <code>…</code>'`;
 - таблица «Что в комплекте и зачем»: путь → назначение → на какой пункт Методики работает;
 - таблица выполнения формальных требований: 7 пунктов → вердикт → чем подтверждён →
   раздел отчёта;
@@ -175,7 +177,9 @@
 и видят файлы. Артефакты, созданные контейнером, принадлежат `root`: замена или
 переименование таких файлов на хосте требует `sudo` — без него `cp` молча не сработает
 на `Operation not permitted` при жёстких ссылках или на правах при перезаписи.
-`md_report_to_html.py` требует модуль `markdown`: на машине прогонов ставится
+`md_report_to_html.py` (скилл `certification/tools/md-report-html`, путь
+`../tools/md-report-html/scripts/md_report_to_html.py`) требует модуль `markdown`: на машине
+прогонов ставится
 `apt-get install -y python3-markdown`, иначе HTML собирается только на рабочей машине
 и версии расходятся.
 
@@ -188,7 +192,8 @@
    ручной правки он краснеет: `./report.md: FAILED` плюс `./report.html: FAILED open or read`,
    если HTML удалён, итог «ОБНАРУЖЕНЫ РАСХОЖДЕНИЯ».
 2. **`report.html` пересобрать из нового MD**, а не искать прежний и не вычёркивать его из
-   README: `md_report_to_html.py report.md report.html --kicker … --footer …`. После сборки
+   README: `../tools/md-report-html/scripts/md_report_to_html.py report.md report.html
+   --kicker … --footer …`. После сборки
    проверить `grep -c 'http'` = 0 и что число `<table>` совпадает с MD.
 3. **`SHA256SUMS` пересчитать целиком, а не дописывать строки:**
 

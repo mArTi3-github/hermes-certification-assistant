@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [lizard, complexity, fstek, reports, ccn, nloc, fuzzing, reconciliation]
     category: certification
-    related_skills: [dist-fuzz, src-sast, attack-surface-analysis]
+    related_skills: [dist-fuzz, src-sast, stand-asa]
 ---
 
 # Сложность исходного кода: прогон Lizard и отчёты
