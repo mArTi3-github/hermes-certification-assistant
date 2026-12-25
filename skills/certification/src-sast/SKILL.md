@@ -1,7 +1,7 @@
 ---
 name: src-sast
 description: "Статический анализ по САО.1: прогон, разметка, отчёт."
-version: 0.4.0
+version: 0.4.1
 author: Hermes Agent
 license: MIT
 platforms: [linux]
@@ -9,10 +9,12 @@ metadata:
   hermes:
     tags: [fstek, certification, sast, sarif, codeql, методика-ву, appsec]
     category: certification
-    related_skills: [dist-fuzz, stand-ftest, attack-surface-analysis, task-clarification, src-sast-check-report]
+    related_skills: [dist-fuzz, stand-ftest, stand-asa, task-clarification, src-sast-check-report]
 ---
 
 # Статический анализ компонента по САО.1
+
+Проверка: **SRC.SAST** (этап SRC) — статический анализ (САО.1).
 
 Класс задач: провести статический анализ компонента (любой язык, любой промышленный
 анализатор) и сдать материалы так, чтобы каждый пункт раздела САО.1 Методики ВУ закрывался

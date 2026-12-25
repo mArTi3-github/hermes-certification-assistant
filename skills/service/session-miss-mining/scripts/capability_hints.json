@@ -19,7 +19,7 @@
   "dist-crc": ["контрольн", "сумм", "стрибог", "gostsum", "crc"],
   "src-dep-check-report": ["sbom", "vex", "purl", "severity", "заимствован"],
   "src-sast": ["статическ", "codeql", "сао"],
-  "attack-surface-analysis": ["поверхност", "атак", "нарушител"],
+  "stand-asa": ["поверхност", "атак", "нарушител"],
   "rbpo-regulation-revision": ["регламент", "рбпо", "56939", "руководств"],
   "docx": ["docx", "word", "нумерац", "рисунк"],
   "pdf": ["pdf", "скан"]

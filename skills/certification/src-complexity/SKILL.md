@@ -1,7 +1,7 @@
 ---
 name: src-complexity
 description: Оценка сложности кода (Lizard) и сверка с фаззингом.
-version: 1.0.0
+version: 1.0.1
 author: Hermes Agent
 license: MIT
 platforms: [linux]
@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [lizard, complexity, fstek, reports, ccn, nloc, fuzzing, reconciliation]
     category: certification
-    related_skills: [dist-fuzz, src-sast, attack-surface-analysis]
+    related_skills: [dist-fuzz, src-sast, stand-asa]
 ---
 
 # Сложность исходного кода: прогон Lizard и отчёты

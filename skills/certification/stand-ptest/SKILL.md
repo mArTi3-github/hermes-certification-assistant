@@ -1,17 +1,19 @@
 ---
 name: stand-ptest
 description: "Развёртывание Shannon, пентест веб-приложения, HTML-отчёт."
-version: 1.3.0
+version: 1.3.1
 author: mArTi3-github
 license: MIT
 platforms: [linux]
 metadata:
   hermes:
     tags: [appsec, certification, fstec, pentest, shannon, docker, deepseek, wstg]
-    related_skills: [attack-surface-analysis, src-sast, dist-fuzz, stand-ftest, hermes-agent-notes]
+    related_skills: [stand-asa, src-sast, dist-fuzz, stand-ftest, hermes-agent-notes]
 ---
 
 # Пентест веб-приложения ИИ-агентом Shannon: развёртывание, прогон, русский HTML-отчёт
+
+Проверка: **STAND.PTEST** (этап STAND) — тестирование на проникновение.
 
 ## Когда применять (When to Use)
 
@@ -28,7 +30,7 @@ metadata:
 - Shannon проверяет **5 классов**: аутентификация, авторизация, инъекции, XSS, SSRF — и включает
   в отчёт только эксплуатированные находки («no exploit — no report»). Бизнес-логику, конфигурацию
   и заимствованные компоненты OSS-версия не ищет: это закрывается ручным WSTG и другими скиллами
-  (`src-sast`, `dist-fuzz`, `attack-surface-analysis`). Отчёт Shannon — **не замена** САО/ДАО/ЭБО.
+  (`src-sast`, `dist-fuzz`, `stand-asa`). Отчёт Shannon — **не замена** САО/ДАО/ЭБО.
 - Результаты ИИ-агента недетерминированы и требуют верификации специалистом: выборочно
   перепроверяйте находки и формулировки. Скриншотов Shannon делает мало (в примере — 2 на 62
   находки); доказательства — в `*_exploitation_evidence.md` (пары запрос/ответ) и логах; для
@@ -477,6 +479,17 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
 - **`@latest` может принести предрелиз** — фиксировать версию CLI и тег образа.
 - **Не путать SARIF `level` с критичностью:** `level` (error/warning/note) — не severity; брать
   severity из Markdown-отчёта (или `properties`).
+- **Агент падает ровно на 7200 с (2 ч) с `AGENT_EXECUTION_FAILED`, `providerCategory: unknown`** — это
+  дефолтный лимит времени агента Shannon (`SHANNON_AGENT_TIMEOUT_HOURS`, целое 1–12), не квота: в
+  `error.log` `duration ≈ 7202xxx`, `errorMessageLength: 26`, в статусе `retry N`. Переменная
+  передаётся при `start` (CLI валидирует и прокидывает в воркер — проверяется `docker inspect ... |
+  grep AGENT_TIMEOUT`). Крупный Recon по монорепозиторию за 2 ч не укладывается и уходит в цикл
+  ретраев; помогает подсказка в `description` (готовая карта API в `-r/docs/`, разведданные прошлых
+  попыток в `.shannon/scratchpad/*.md`, «маршруты заново не перечисляй») и поднятый лимит (4 ч).
+- **Не останавливать прогон (`stop`), не проверив статус и лог в ту же минуту.** Агент может
+  завершиться за 1–2 минуты до `stop` (`Completed` → фаза уже ушла дальше), и отмена убивает уже
+  следующие агенты; после резюма они перезапускаются с нуля. Перед `stop` смотреть `status` и
+  время последней строки лога (таймстампы в логе UTC, +3 МСК), убеждаться, что фаза стоит.
 - **`Total Cost: $0.0000`** при custom-провайдере без прайсинга — не показатель.
 - **AGPL-3.0**: внутреннее применение допустимо; обязательства — при распространении доработок.
 - **Не выдавать матрицу WSTG за полную проверку:** OSS Shannon покрывает 5 классов; в отчёте это

@@ -1,17 +1,25 @@
 ---
-name: attack-surface-analysis
-description: "Use when mapping attack surface from source."
-version: 0.2.0
+name: stand-asa
+description: "STAND.ASA: поверхность атаки по исходникам, без стенда."
+version: 1.0.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:
-    tags: [appsec, certification, fstec, attack-surface, static-analysis, fastapi, python, html-report]
+    tags: [appsec, certification, fstec, stand-asa, attack-surface, static-analysis, fastapi, python, html-report]
     related_skills: [codebase-inspection, stand-ftest, src-sast]
 ---
 
 # Определение поверхности атаки по исходным текстам
+
+Проверка: **STAND.ASA** (этап STAND) — выделение модулей поверхности атаки.
+
+Текущая реализация — выделение поверхности атаки **на основе анализа исходных текстов**,
+без сборки и запуска продукта. Это source-based подход, а не инструментальное выделение
+на развёрнутом тестовом стенде; результат пригоден для сверки с инструментальным вариантом
+и для наполнения пунктов PREP.INFO о модулях поверхности атаки. При развитии скилла возможно
+добавление анализа поверхности атаки с использованием развёрнутого тестового стенда продукта.
 
 ## When to Use
 
@@ -28,7 +36,7 @@ metadata:
 - **Опционально:** глубина обхода графа (`--max-depth`, по умолчанию 8); документация продукта
   для сверки выводов; стенд и/или сборка для расширения проверки.
 
-## Scope of v0.1 (сознательно узкий)
+## Scope (сознательно узкий)
 
 Поддерживается: **Python + FastAPI/Starlette**. Анализ детерминированный, без сборки и без запуска.
 Другие стеки — через адаптеры (см. `references/adapters.md`), контракт JSON не меняется.

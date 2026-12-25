@@ -17,12 +17,38 @@
 Hermes: он приезжает с установкой и обновляется вместе с Hermes (см. [Что внутри](#что-внутри)).
 
 **Навигация:**
-- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc), [`stand-nscan`](#certificationstand-nscan)
+- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`stand-asa`](#certificationstand-asa), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc), [`stand-nscan`](#certificationstand-nscan), [`stand-ptest`](#certificationstand-ptest), [`md-report-html`](#certificationtoolsmd-report-html)
 - **SSDLC:** [`rbpo-regulation-revision`](#ssdlcrbpo-regulation-revision)
 - **Служебные:** [`profile-contribution`](#serviceprofile-contribution), [`profile-audit`](#serviceprofile-audit), [`skill-refine`](#serviceskill-refine), [`interview`](#serviceinterview), [`task-clarification`](#servicetask-clarification), [`hermes-agent-notes`](#servicehermes-agent-notes), [`session-miss-mining`](#servicesession-miss-mining)
 - **Методология:** [`document-analysis`](#methodologydocument-analysis), [`document-base`](#methodologydocument-base), [`corpus-methodologist`](#methodologycorpus-methodologist), [`explanatory-note-argumentation`](#methodologyexplanatory-note-argumentation)
 
 ## Сертификация
+
+### Карта «проверка → скилл»
+
+Коды проверок соответствуют вики-статье «Проверки при сертификации» (пространство
+certification). Для проверок, не перечисленных в таблице, скиллов в профиле нет —
+они выполняются вручную или другими командами.
+
+| Проверка | Скилл |
+|---|---|
+| PREP.INFO (проверка материалов) | [`prep-info-check-report`](#certificationprep-info-check-report) |
+| SRC.COMPLEXITY | [`src-complexity`](#certificationsrc-complexity) |
+| SRC.DEP (проверка/правка отчётов) | [`src-dep-check-report`](#certificationsrc-dep-check-report) |
+| SRC.SAST (САО.1) | [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report) |
+| DIST.CRC | [`dist-crc`](#certificationdist-crc) |
+| DIST.FUZZ | [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report) |
+| DIST.INST (проверка материалов) | [`dist-inst-check-report`](#certificationdist-inst-check-report) |
+| DIST.TST (проверка материалов) | [`dist-tst-check-report`](#certificationdist-tst-check-report) |
+| STAND.ASA | [`stand-asa`](#certificationstand-asa) — source-based реализация |
+| STAND.CRC | [`stand-crc`](#certificationstand-crc) |
+| STAND.CSCAN | [`stand-cscan`](#certificationstand-cscan) |
+| STAND.FTEST | [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report) |
+| STAND.NSCAN | [`stand-nscan`](#certificationstand-nscan) |
+| STAND.PTEST | [`stand-ptest`](#certificationstand-ptest) |
+
+Служебный инструмент: [`md-report-html`](#certificationtoolsmd-report-html) — общий
+генератор HTML-версий отчётов для check-скиллов.
 
 ### certification/stand-ftest
 
@@ -338,11 +364,11 @@ Hermes: он приезжает с установкой и обновляетс�
 
 ---
 
-### certification/attack-surface-analysis
+### certification/stand-asa
 
 **Описание**
 
-Выделение по исходникам участков кода, обрабатывающих данные из внешних интерфейсов, и мест валидации: воспроизводимый анализ поверхности атаки без сборки и стенда, когда доступен только архив исходников.
+Проверка **STAND.ASA** (этап STAND): выделение по исходникам участков кода, обрабатывающих данные из внешних интерфейсов, и мест валидации — воспроизводимый source-based анализ поверхности атаки без сборки и стенда, когда доступен только архив исходников. Инструментальному (стендовому) выделению модулей поверхности атаки альтернативен: результат пригоден для сверки с ним и для наполнения PREP.INFO; стендовый анализ — возможное направление развития скилла.
 
 **Вход**
 - **Обязательно:** исходники продукта (git-клон или архив, Python + FastAPI/Starlette); имя продукта и каталог вывода.
@@ -468,6 +494,30 @@ Hermes: он приезжает с установкой и обновляетс�
 
 **Пример промпта**
 > Проведи nscan на стенде: IP <адрес>, логин <учётка>, пароль — <пароль>. Отчёты положи на шару и приложи вложением в чат.
+
+---
+
+### certification/tools/md-report-html
+
+**Описание**
+
+Служебный инструмент сертификационных скиллов: собирает из Markdown-отчёта автономный HTML — титульный блок, боковое оглавление, таблицы с прокруткой и подсветка вердиктов единого словаря («Соответствует» / «Соответствует с замечаниями» / «Не соответствует» / «Не подтверждено материалами» / «Не применимо»). Внешних ресурсов и CDN не требует; владельцем словаря вердиктов считается этот скилл.
+
+**Вход**
+- **Обязательно:** Markdown-отчёт: строка 1 — `# Заголовок`, строки 2–8 — метаданные `**Ключ:** значение`, тело с 9-й строки (генератор режет первые 8 строк).
+- **Опционально:** `--kicker` (надзаголовок), `--footer` (подвал), имя выходного файла.
+
+**Выход**
+
+Автономный `<отчёт>.html` рядом с исходником: оглавление, стилизованные таблицы (вердикт — первой фразой ячейки, маркеры `@@good@@`/`@@warn@@`/`@@bad@@`/`@@mixed@@` для ячеек без вердикта), правила печати.
+
+**Алгоритм работы**
+1. Проверить модуль `markdown` (`pip install markdown` / `apt install python3-markdown`) — без него скрипт падает на импорте.
+2. Вызвать из скилла-потребителя: `python3 "$S/../tools/md-report-html/scripts/md_report_to_html.py" <отчёт>.md --kicker "…" --footer "…"`.
+3. Проверить HTML: таблицы одной ширины, вердикты окрашены, метаданные попали в титульный блок.
+
+**Пример промпта**
+> Собери HTML-версию заключения `output/report.md` генератором md-report-html с надзаголовком «Проверка материалов фаззинг-тестирования · Методика ВУ» и подвалом с именем архива.
 
 ## SSDLC
 

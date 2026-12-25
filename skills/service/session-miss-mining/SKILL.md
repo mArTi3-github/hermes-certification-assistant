@@ -1,7 +1,7 @@
 ---
 name: session-miss-mining
 description: "Разбор истории сессий: свои промахи → правила в скиллах"
-version: 1.2.4
+version: 1.2.5
 author: mArTi3-github, Hermes Agent
 license: MIT
 platforms: [linux, macos]

@@ -1,7 +1,7 @@
 ---
 name: hermes-agent-notes
-description: "Дополнения к hermes-agent: контекст, доступ, шаринг."
-version: 1.4.0
+description: "Дополнения к hermes-agent: контекст, доступ, секреты."
+version: 1.5.0
 metadata:
   hermes:
     tags: [hermes, context, compression, remote-access, profiles, team]
@@ -31,7 +31,9 @@ Hermes перестают приезжать. Всё, чего нет в сто�
 | «Файл на рабочем столе», а в госте пусто: общие папки VMware, корзина, списки последних файлов | `references/host-files-and-shares.md` |
 | Долгоживущие скиллы: что куратор видит, защита от архивации отсутствием маркера `created_by` (не пином), где хранить правило, проверка; там же — где посмотреть состав библиотеки (CLI, дашборд, файлы) | `references/skill-lifecycle-and-curator.md` + `scripts/verify_skill_pins.py` |
 | Кастомный/корпоративный провайдер: `providers.<id>` против `model.aliases`, ключ в `.env`, где он появляется в настройках клиента, проверка без UI, семантика переключения модели | `references/custom-provider-wiring.md` |
+| Сторонний секрет (Confluence-токен и т. п.): профильный `.env` против настроек Desktop (Keys → Custom), Vault — не для env-переменных, почему `terminal`/`execute_code` не видят `.env` и как выдать имя через `terminal.env_passthrough` / `required_environment_variables` | `references/secrets-env-and-passthrough.md` |
 | Прерванный ход: почему внизу ленты остаётся фраза-намерение, как отличить артефакт вёрстки от реально незавершённой работы | `references/interrupted-turn-display.md` |
+| Подключение удалённого MCP-сервера (Confluence): чужой JSON → `mcp_servers`, `${env:VAR}` против `{env:VAR}`, `timeout` в секундах, проверка токена вызовом, `/reload mcp` для живой сессии, шумный warning про literal placeholder | `references/mcp-remote-server-setup.md` |
 | Таймауты карточек: вопросы (`agent.clarify_timeout`) против подтверждений команд (`approvals.timeout`); что значит `0` у каждого, где это в Desktop, распознавание по симптому; автономные ходы после фоновой делегации и запуск скриптов без inline-кода | `references/clarify-and-approval-timeouts.md` |
 
 ## Правила
@@ -52,6 +54,11 @@ Hermes перестают приезжать. Всё, чего нет в сто�
    пишется в `SOUL.md` профиля, а не в скилл.
 5. Пункт в настройках Desktop не доказывает, какой ключ он правит: сверять по
    `hermes config get` и исходникам клиента (`apps/desktop/src/app/settings/constants.ts` — состав
-   вкладок). «Тайм-аут подтверждения» в разделе «Безопасность» — это `approvals.timeout`
+   вкладок). «Тайм-аут подтверждения» в разделе «Безопасность» — это   `approvals.timeout`
    (подтверждения команд), а не таймаут вопросов; `0` там — мгновенное истечение, а не «без
    таймаута». Разбор двух ключей — `references/clarify-and-approval-timeouts.md`.
+6. Секрет, который должен читать `terminal` или `execute_code`, недостаточно положить в `.env`:
+   дочерние процессы чистятся от секретов, а сам `.env` в `os.environ` бэкенда не выгружается.
+   Имя переменной нужно разрешить (`terminal.env_passthrough` или `required_environment_variables`
+   скилла). Значение токена в чат и в логи не выводить — только `grep -c` и `test -n "$VAR"`.
+   Подробности — `references/secrets-env-and-passthrough.md`.
