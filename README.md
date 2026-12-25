@@ -17,7 +17,7 @@
 Hermes: он приезжает с установкой и обновляется вместе с Hermes (см. [Что внутри](#что-внутри)).
 
 **Навигация:**
-- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc)
+- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`attack-surface-analysis`](#certificationattack-surface-analysis), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc), [`stand-nscan`](#certificationstand-nscan)
 - **SSDLC:** [`rbpo-regulation-revision`](#ssdlcrbpo-regulation-revision)
 - **Служебные:** [`profile-contribution`](#serviceprofile-contribution), [`profile-audit`](#serviceprofile-audit), [`skill-refine`](#serviceskill-refine), [`interview`](#serviceinterview), [`task-clarification`](#servicetask-clarification), [`hermes-agent-notes`](#servicehermes-agent-notes), [`session-miss-mining`](#servicesession-miss-mining)
 - **Методология:** [`document-analysis`](#methodologydocument-analysis), [`document-base`](#methodologydocument-base), [`corpus-methodologist`](#methodologycorpus-methodologist), [`explanatory-note-argumentation`](#methodologyexplanatory-note-argumentation)
@@ -443,6 +443,31 @@ Hermes: он приезжает с установкой и обновляетс�
 
 **Пример промпта**
 > Сними эталонные контрольные суммы продукта <продукт> версии <версия> на стенде: данные доступа в `<папка>/stand_info.txt`, каталог продукта — `/opt`. Нужны части A и B.
+
+---
+
+### certification/stand-nscan
+
+**Описание**
+
+Сетевое сканирование портов на тестовом стенде с установленной версией ОО: два независимых варианта за прогон — с хостовой машины по сети (`nmap`, полный диапазон портов с определением сервисов) и изнутри стенда (`netstat`, слушающие сокеты с привязкой к адресу и PID). Скилл ведёт проверку от приёма кредов до отчётов, положенных на шаренную папку и продублированных вложением в чат.
+
+**Вход**
+- **Обязательно:** IP-адрес стенда, логин и пароль пользователя стенда (он же для `sudo` на стенде); пароль в чат, отчёт и имена файлов не выводится.
+
+**Выход**
+
+Два сырых отчёта утилит: `stand_nscan_report_nmap.txt` (с хостовой машины, заканчивается строкой `Nmap done: …`) и `stand_nscan_report_netstat.txt` (`netstat -tulpn` со стенда, содержит строки `LISTEN`); оба — в `<шара>/nscan-report/`, `sha256sum` источника и копии совпал, копии приложены вложением в чат.
+
+**Алгоритм работы**
+1. Вариант A: проверить `nmap` на хостовой машине, при отсутствии — `sudo apt install -y nmap`; прогон `sudo nmap -p0-65535 -sV -v -oN ./stand_nscan_report_nmap.txt <ip>` в фоне (полный диапазон с `-sV` идёт минуты).
+2. Вариант B: вход на стенд по SSH (`SSH_ASKPASS`, если нет `sshpass`), проверить `netstat` (при отсутствии — `net-tools`), прогон `sudo netstat -tulpn > ./stand_nscan_report_netstat.txt`, забрать файл `scp`.
+3. Провал одного варианта не отменяет второй: в ответе называют, какой вариант не удался, на каком шаге и с какой ошибкой.
+4. Поиск шары: сначала точки монтирования стенда, при их отсутствии — `/mnt/hgfs` этой ВМ (`vmhgfs-fuse`, имена шар — `vmware-hgfsclient`); признак шары — соседние каталоги сертификационных проверок.
+5. Сдача: оба файла в `<шара>/nscan-report/`, сверка `sha256sum`, вложение `MEDIA:` в чат; сводка — числа портов из файлов, различая привязку `0.0.0.0` и `127.0.0.1` и состояние `filtered`.
+
+**Пример промпта**
+> Проведи nscan на стенде: IP <адрес>, логин <учётка>, пароль — <пароль>. Отчёты положи на шару и приложи вложением в чат.
 
 ## SSDLC
 
