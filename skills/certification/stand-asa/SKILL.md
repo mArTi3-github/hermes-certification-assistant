@@ -70,8 +70,10 @@ metadata:
 3. **Проверить полноту извлечения маршрутов независимым способом** (обязательно):
    ```bash
    grep -rhoE '@(router|app)\.(get|post|put|patch|delete|websocket)\("[^"]+"' <src> | sort | uniq -c   # FastAPI
-   grep -rhoE '@(Get|Post|Put|Patch|Delete)\s*\(' <src>/*/*controller.ts | wc -l                      # NestJS: сверять по файлам
+   grep -rhoE '@(Get|Post|Put|Patch|Delete)\s*\(' --include='*controller.ts' <src> | wc -l   # NestJS
+   grep -rcE '@(Get|Post|Put|Patch|Delete)\s*\(' --include='*controller.ts' <src> | grep -v ':0$'   # NestJS по файлам
    grep -rhoE '\[(Microsoft\.AspNetCore\.Mvc\.)?Http(Get|Post|Put|Patch|Delete)\b' --include='*.cs' <src> | wc -l
+   grep -rcE '\[(Microsoft\.AspNetCore\.Mvc\.)?Http(Get|Post|Put|Patch|Delete)\b' --include='*.cs' <src> | grep -v ':0$'   # C# по файлам
    ```
    Число и список путей должны совпасть с `surface.json`. Расхождение — баг адаптера, а не свойство продукта.
    Мок-серверы (`*.Mock/Generated`) и тестовые проекты в счёт не входят — их надо вычесть отдельно.

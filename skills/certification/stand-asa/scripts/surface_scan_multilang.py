@@ -38,8 +38,19 @@ SKIP_PARTS = {".git", "node_modules", "bin", "obj", "dist", "build", "tests", "t
               ".vs", "packages", "mocks", "storybook", "coverage"}
 
 
-def skipped(parts) -> bool:
-    """Служебные каталоги и мок-серверы (*.Mock) в поверхность не входят."""
+def skipped(p: Path, root: Path | None = None) -> bool:
+    """Служебные каталоги и мок-серверы (*.Mock) в поверхность не входят.
+
+    Проверяются только части пути относительно корня: абсолютные родители
+    (`.../build/...`, `.../test/...`) к источнику продукта отношения не имеют,
+    и по ним раньше молча отбрасывался весь C#/NestJS-код.
+    """
+    parts = p.parts
+    if root is not None:
+        try:
+            parts = p.relative_to(root).parts
+        except ValueError:
+            pass
     for s in parts:
         low = s.lower()
         if low in SKIP_PARTS or low.endswith(".mock") or low == "mock":
@@ -246,7 +257,7 @@ class CsRepo:
 
     def _load(self):
         for p in sorted(self.root.rglob("*.cs")):
-            if skipped(p.parts):
+            if skipped(p, self.root):
                 continue
             if p.stat().st_size > 2_000_000:
                 continue
@@ -443,7 +454,7 @@ def cs_collect(root: Path) -> tuple[list[dict], CsRepo]:
 
     # DTO-признаки: DataAnnotations, IValidatableObject, AbstractValidator
     for p in sorted(root.rglob("*.cs")):
-        if skipped(p.parts):
+        if skipped(p, root):
             continue
         text = read(p)
         for dm in re.finditer(r"\b(?:class|record)\s+(\w+)([^{;]*)\{", text):
@@ -616,7 +627,7 @@ def swagger_routes(root: Path, repo: CsRepo, have: set[str],
     out = []
     seen = set(have)
     for p in sorted(root.rglob("*.yaml")):
-        if skipped(p.parts):
+        if skipped(p, root):
             continue
         if "api-client" in str(p) or "internal/adapters/driven" in str(p):
             continue  # клиентские копии контрактов
@@ -684,7 +695,7 @@ class TsRepo:
 
     def _load(self):
         for p in sorted(self.scope.rglob("*.ts")):
-            if skipped(p.parts):
+            if skipped(p, self.root):
                 continue
             if ".spec." in p.name or ".d.ts" in p.name:
                 continue
@@ -1011,6 +1022,8 @@ def go_routes(root: Path, mcp_dir: Path) -> tuple[list[dict], GoRepo]:
         if p.name.endswith("_test.go"):
             continue
         texts[p] = read(p)
+    go_code = re.sub(r"//[^\n]*|/\*.*?\*/", "", "\n".join(texts.values()), flags=re.S)
+    has_auth = bool(re.search(r"\bauthenticate\s*\(|\bBearer\b", go_code))
     # HTTP-маршруты из HandleFunc с конкатенацией констант пути
     def _expr(expr: str) -> str:
         out = ""
@@ -1048,7 +1061,7 @@ def go_routes(root: Path, mcp_dir: Path) -> tuple[list[dict], GoRepo]:
             tail = text[i + 1:i + 1 + 500]
             fm = re.match(r"\s*(\w+)", tail)
             handler_name = fm.group(1) if fm and fm.group(1) != "func" else "closure@" + str(line_of(text, hm.start()))
-            protected = "HealthPath" not in expr
+            protected = has_auth and "HealthPath" not in expr
             routes.append({
                 "method": verb, "path": norm_route(path_res), "kind": "http",
                 "handler": {"qual": handler_name, "file": rel, "line": line_of(text, hm.start())},
@@ -1068,8 +1081,10 @@ def go_routes(root: Path, mcp_dir: Path) -> tuple[list[dict], GoRepo]:
                 "handler": {"qual": "http.NewRouter", "file": str(p.relative_to(root)),
                             "line": line_of(text, m.start())},
                 "params": [{"name": "jsonrpc", "annotation": "MCP JSON-RPC над Streamable HTTP", "default": "", "kind": "body"}],
-                "attrs": [], "auth": True, "apicontroller": False,
-                "note": "MCP-сервис (Go): MCP Streamable HTTP, bearer-токен (проверяется authenticate)", "_cs": None,
+                "attrs": [], "auth": has_auth, "apicontroller": False,
+                "note": "MCP-сервис (Go): MCP Streamable HTTP"
+                        + (", bearer-токен (проверяется authenticate)" if has_auth
+                           else ", проверка доступа в коде не найдена"), "_cs": None,
             })
         m2 = re.search(r'HealthPath\s*=\s*"([^"]+)"', text)
         if m2:
@@ -1104,7 +1119,7 @@ def go_routes(root: Path, mcp_dir: Path) -> tuple[list[dict], GoRepo]:
                     "method": "MCP", "path": norm_route(f"mcp/v1/tool/{tn}"), "kind": "mcp",
                     "handler": {"qual": f"mcp.register.{tn}", "file": rel, "line": line_of(text, cm.start())},
                     "params": [{"name": "arguments", "annotation": "typed input struct (JSON Schema)", "default": "", "kind": "body"}],
-                    "attrs": [], "auth": True, "apicontroller": False,
+                    "attrs": [], "auth": has_auth, "apicontroller": False,
                     "note": f"инструмент MCP (JSON-RPC tools/call), описан функцией {cm.group(1)}", "_cs": None,
                 })
         for tm in GO_ADD_TOOL_RE.finditer(text):
@@ -1136,7 +1151,7 @@ def go_routes(root: Path, mcp_dir: Path) -> tuple[list[dict], GoRepo]:
                     "method": "MCP", "path": norm_route(f"mcp/v1/tool/{tname}"), "kind": "mcp",
                     "handler": {"qual": f"mcp.register.{tname}", "file": rel, "line": line},
                     "params": [{"name": "arguments", "annotation": "typed input struct (JSON Schema)", "default": "", "kind": "body"}],
-                    "attrs": [], "auth": True, "apicontroller": False,
+                    "attrs": [], "auth": has_auth, "apicontroller": False,
                     "note": f"инструмент MCP (JSON-RPC tools/call), регистрация в {enclosing.name if enclosing else Path(rel).name}",
                     "_cs": enclosing,
                 })
@@ -1237,7 +1252,7 @@ def build(root: Path, name: str, outdir: Path, max_depth: int, commit: str = "",
     # 3. health-check'и сервисов
     health = []
     for p in sorted(root.rglob("*.cs")):
-        if skipped(p.parts):
+        if skipped(p, root):
             continue
         text = read(p)
         for hm in re.finditer(r"UseHealthChecks\(\s*\"([^\"]+)\"", text):
@@ -1281,7 +1296,7 @@ def build(root: Path, name: str, outdir: Path, max_depth: int, commit: str = "",
         for p in d.rglob("*"):
             if p.suffix not in (".ts", ".go", ".cs"):
                 continue
-            if skipped(p.parts):
+            if skipped(p, root):
                 continue
             text = read(p)
             for kind, rx in AUTH_PATTERNS:

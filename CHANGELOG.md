@@ -5,7 +5,8 @@
 
 ## Unreleased
 
-- 2026-12-28 — Дельта профиля, накопленная с 1.29.1: новый скилл pt-siem-correlation-rules (правила корреляции PT SIEM/XP: квантификаторы, within/timer, аудит on, scripts/check_rule.py) и раздел README; stand-asa: мультистековый адаптер scripts/surface_scan_multilang.py (C#/ASP.NET Core + NestJS BFF + Go MCP, пути через --bff-dir/--mcp-dir), якоря обработчиков для C#/TS/Go, kind mcp/websocket, вёрстка code/overflow-wrap, версия 1.1.0; profile-contribution 1.43.2: выравнивание клона на main до сверки, триаж отставшего профиля после переименований, ручная публикация нового скилла в отставшем профиле, абсолютный путь --save, строки таблицы ошибок, заметки о переименовании в references/skill-scope-and-naming.md; hermes-agent-notes 1.6.1: правило про read_file перед перезаписью (stale_write_blocked), заметка про шару на стенде; dist-fuzz-check-report 1.3.2 и src-dep-check-report 1.1.2: уточнения по установке markdown и регистрозависимой замене опечаток (kristiandemole-spec)
+- 2026-12-28 — stand-asa 1.1.0: мультистековый адаптер scripts/surface_scan_multilang.py (C#/ASP.NET Core + NestJS BFF + Go MCP, флаги --bff-dir/--mcp-dir, kind mcp/websocket, вёрстка code/overflow-wrap), якоря обработчиков для C#/TS/Go; исправлены обход каталогов относительно корня, проверка authenticate для Go-маршрутов и MCP, команды сверки NestJS/C# в SKILL.md; hermes-agent-notes 1.6.1: правило read_file перед перезаписью (stale_write_blocked), заметка про шару на стенде; dist-fuzz-check-report 1.3.2: установка markdown тем же интерпретатором (kristiandemole-spec)
+
 ## 1.73.0 — 2026-12-28
 
 - 2026-12-28 — profile-contribution, session-miss-mining: справка по README-примерам и выгрузке постановок; README: реальные примеры промптов из истории вместо ИИ-заготовок (mArTi3-github)

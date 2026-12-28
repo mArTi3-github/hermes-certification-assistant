@@ -17,7 +17,7 @@
 Hermes: он приезжает с установкой и обновляется вместе с Hermes (см. [Что внутри](#что-внутри)).
 
 **Навигация:**
-- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`stand-asa`](#certificationstand-asa), [`pt-siem-correlation-rules`](#certificationpt-siem-correlation-rules), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc), [`stand-nscan`](#certificationstand-nscan), [`stand-ptest`](#certificationstand-ptest), [`md-report-html`](#certificationtoolsmd-report-html)
+- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`stand-asa`](#certificationstand-asa), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc), [`stand-nscan`](#certificationstand-nscan), [`stand-ptest`](#certificationstand-ptest), [`md-report-html`](#certificationtoolsmd-report-html)
 - **SSDLC:** [`rbpo-regulation-revision`](#ssdlcrbpo-regulation-revision)
 - **Служебные:** [`profile-contribution`](#serviceprofile-contribution), [`profile-audit`](#serviceprofile-audit), [`skill-refine`](#serviceskill-refine), [`interview`](#serviceinterview), [`task-clarification`](#servicetask-clarification), [`hermes-agent-notes`](#servicehermes-agent-notes), [`session-miss-mining`](#servicesession-miss-mining)
 - **Методология:** [`document-analysis`](#methodologydocument-analysis), [`document-base`](#methodologydocument-base), [`corpus-methodologist`](#methodologycorpus-methodologist), [`explanatory-note-argumentation`](#methodologyexplanatory-note-argumentation)
@@ -385,32 +385,6 @@ certification). Для проверок, не перечисленных в та
 
 **Пример промпта**
 > Проверь размеченный отчёт `<отчёт.xlsx>`: убери строки ниже High/Critical, поправь орфографию и подготовь `recommendations.html`. После моего согласования пунктов <номера> собери итоговый `_итоговый.xlsx`.
-
----
-
-### certification/pt-siem-correlation-rules
-
-**Описание**
-
-Разбор и правка корреляционных правил PT SIEM (язык XP): семантика квантификаторов и операторов времени (`within`/`timer`), аудит копирования полей в `on`, механическая проверка файла правила скриптом `check_rule.py`. Правило обычно идёт свидетельством в протокол проверки, поэтому ответ фиксирует, что проверено механически, а что не запускалось.
-
-**Вход**
-- **Обязательно:** текст правила XP (блоки `event` / `rule` / `init` / `on` / `emit`) или файл `<имя>.rule` и вопрос по нему (порог, задержка срабатывания, дубли, объяснение).
-- **Опционально:** ожидаемое поведение словами («после 3 неудачных попыток за минуту»), имя правила в базе знаний для сверки.
-
-**Выход**
-
-Исправленный файл правила, таблица изменений «было / стало / почему» и пояснение семантики, обосновывающее выбранный порог; отдельно — что проверено механически и что не выполнялось (GUI PTSIEMSDK на ВМ нет).
-
-**Алгоритм работы**
-1. Разобрать правило на блоки и прочитать условие последовательности буквально: `[N,]` — «N и больше», а не «ровно N».
-2. Сверить квантификатор со словесной формулировкой порога и выбрать оператор времени осознанно: `within` срабатывает в момент выполнения условия, `timer` — только после закрытия окна, отсчитанного от первого события.
-3. Проверить ограничения последовательности (открытые квантификаторы на последнем событии с `within` запрещены) и копирование полей в `on`: необъявленная переменная молча даёт пустое поле.
-4. Убрать мёртвые присваивания, проверить имя правила и наличие `filter::NotFromCorrelator()`.
-5. Прогнать `python3 scripts/check_rule.py <файл.rule>` и отдать правило файлом с таблицей изменений.
-
-**Пример промпта**
-> Проверь правило `<файл.rule>`: инцидент должен появляться после третьей неудачной попытки входа за минуту — поправь порог и объясни, что было не так.
 
 ---
 
