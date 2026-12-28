@@ -11,6 +11,9 @@ env_requires:
   - name: DEEPSEEK_API_KEY
     description: "API-ключ DeepSeek — модель по умолчанию deepseek-flash"
     required: true
+  - name: WIKI_TOKEN
+    description: "Токен корпоративного Confluence для MCP-сервера wiki-management-system (скилл confluence-wiki); без него вики не читается"
+    required: false
 
 # При `hermes profile update` эти пути заменяются из репозитория (поштучно для skills/).
 distribution_owned:
