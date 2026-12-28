@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-28 — profile-contribution, session-miss-mining: справка по README-примерам и выгрузке постановок; README: реальные примеры промптов из истории вместо ИИ-заготовок (mArTi3-github)
+
 ## 1.72.0 — 2026-12-28
 
 - 2026-12-28 — confluence-wiki: опубликован скилл чтения Confluence через MCP wiki-management-system — перенос из productivity в service, раздел «Если MCP ещё не настроен» (команды config set, WIKI_TOKEN, /reload mcp); hermes-agent-notes: раздел «Раздать подключение коллегам» (MCP-настройка не едет с профилем); stand-ptest: заметки по сборщику сводного отчёта (unauth + auth); WIKI_TOKEN в env_requires (required: false), раздел README (mArTi3-github)
