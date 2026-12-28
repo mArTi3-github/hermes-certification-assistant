@@ -1,7 +1,7 @@
 ---
 name: stand-ptest
 description: "Развёртывание Shannon, пентест веб-приложения, HTML-отчёт."
-version: 1.3.1
+version: 1.3.2
 author: mArTi3-github
 license: MIT
 platforms: [linux]
