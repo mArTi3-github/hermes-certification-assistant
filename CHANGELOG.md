@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+## 1.74.1 — 2026-12-28
+
 - 2026-12-28 — profile-contribution: verify_readme_layout.py понимает категории и двухуровневые пути; правила проверки происхождения README-примеров (mArTi3-github)
 
 ## 1.74.0 — 2026-12-28
