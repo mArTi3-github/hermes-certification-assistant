@@ -277,6 +277,13 @@ PTEST_API_KEY_VAR=<VAR> SHANNON_AI_MODEL=<provider>:<id> scripts/shannon-run.sh 
   роль) её ставят заново — `scripts/inject-tls-config.sh <имя>`.
 - Temporal Web UI — `http://127.0.0.1:8233` (только loopback: браузером на ВМ или
   `ssh -L 8233:127.0.0.1:8233 user@<ВМ>`): activities, ретраи, ошибки, event history; находок нет.
+- **Хост перезагрузился посреди прогона.** `shannon-temporal` имеет `RestartPolicy=no` и остаётся
+  `Exited (255)`, воркер-контейнер исчезает; `status` и Temporal при этом показывают workflow
+  `running` с ретраями, но исполнять его некому. Восстановление: `docker start shannon-temporal`
+  (состояние в volume `infra_temporal-data`), затем `stop <ws> --yes` на зависший workflow, затем
+  обычный `start` с тем же `-w`. Чекпоинты фаз и scratchpad лежат на диске воркспейса: готовые
+  фазы/агенты помечаются `skipped`, перезапускаются только недоделанные; TLS-правка
+  `.playwright/cli.config.json` сохраняется вместе с воркспейсом.
 - `bash failed`/`write failed` с миллисекундами в `workflow.log` — шум внутри цикла агента (например,
   запись в read-only `/repos`), не ошибка пайплайна. Признак сбоя — `Activity failed`, ретраи,
   `[ERROR]`, `Workflow failed`, застывшая фаза. Для разбора сбоя перезапускать с `--keep-container`,
@@ -326,7 +333,14 @@ OUT=output/stand-ptest-<дата>; mkdir -p "$OUT"; WS=~/.shannon/workspaces/<и
 (`build_consolidated_html.py`: `--admin reports/<a>/report.json --operator reports/<o>/report.json
 -o output/<продукт>_…html`; приложения А — таблица 6, Б — WSTG, В — карта дедупликации; карты
 `CLUSTERS`/`WSTG_MAP` правятся под продукт, `--redact-from` чистит пароли из PoC) зашит под
-продукт и лежит в каталоге проекта, не в скилле. Правила сведения, состав приложений и
+продукт и лежит в каталоге проекта, не в скилле. Для нового продукта образец берётся из каталога
+**прошлого** проекта (`~/work/certification/STAND.PTEST/<проект>/tools/build_consolidated_html.py`)
+и адаптируется скриптом замен с `assert`: карты `CLUSTERS`/`TITLE_OVERRIDES`/`MODULE_LABEL`/
+`components_of()`, тексты шапки и методики; ключ второго прогона (`operator` → `unauth`) меняется
+по всему файлу, включая CSS-класс чипа; привязка WSTG берётся не из `report.json`, а из
+`findings_*_ru.json` (`--wstg-admin/--wstg-unauth`, `load_wstg()`). Скрипт адаптации и скрипт
+проверки отчёта (пароль в HTML = 0 вхождений, число карточек и строк приложения А) оставлять в
+`tools/` проекта. Правила сведения, состав приложений, чек-лист адаптации и
 пример — `references/report-html.md`, раздел 4.
 
 ## Шаг 6. Комплект и что дальше
@@ -441,9 +455,13 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
   `.shannon/deliverables/error.log` — `"providerCategory":"context_limit","retryable":false`,
   в статусе — `Why this scan is partial: … could not be fully assessed`. Это не обязательно про
   контекст модели: у шлюза может кончиться квота токенов (почасовая/суточная или окно вида N млн
-  за несколько часов). Диагноз — прямая проба шлюза минимальным `chat/completions` (та же модель,
-  `max_tokens: 5`): тело `429` вида `Token limit exceeded. Maximum N tokens per M hours for
-  model … Please try again in S seconds` — квота и время до сброса, `200` — можно возобновлять.
+  за несколько часов). Диагноз — прямая проба шлюза `chat/completions` той же моделью: тело `429`
+  вида `Token limit exceeded. Maximum N tokens per M hours for model … Please try again in S
+  seconds` — квота и время до сброса, `200` — можно возобновлять. **Проба должна быть размером с
+  первый вызов агента (~15–20k токенов текста в prompt), а не пинг `max_tokens: 5`**: окно
+  катящееся, в его остатке пинг на ~10 токенов проходит и даёт ложный `200` — прогон стартует и
+  падает на первых секундах (агенты и report гаснут за 0.1–1 с с тем же `context_limit`);
+  добротная проба на ~17k токенов это отсекает, а её расход при `200` ничтожен против окна.
   Лечение — тот же `start` с тем же `-w <имя>` (и тем же `-u`, `-c`, `--models-config`, без `-o`): CLI видит
   существущую workspace и **авторезюмирует** (`<ws>_resume_<ts>`), Pre-Recon/Recon/Vulnerability
   пропускаются, перезапускаются только упавшие агенты; частичные находки уже в `deliverables`.
@@ -452,8 +470,11 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
   обнуления окна и возобновить на ИСХОДНОЙ модели, не переводя Shannon на резервную модель,
   куда могла переключиться основная сессия Hermes: модель Shannon задаётся `SHANNON_AI_MODEL`
   при каждом `start`, смешение моделей внутри одного прогона недопустимо. Ожидание сброса и
-  возобновление автоматизируются `scripts/wait-quota.sh … -- <команда start>`: проба раз в N минут
-  (ключ — уже в `SHANNON_AI_API_KEY`, извлекает вызывающий, как для `shannon-run.sh`), при `200`
+  возобновление автоматизируются `scripts/wait-quota.sh … -- <команда start>` (ключ — уже в
+  `SHANNON_AI_API_KEY`, извлекает вызывающий, как для `shannon-run.sh`): проба — того же размера,
+  что первый вызов агента; из тела `429` берётся «try again in N seconds» и скрипт спит до
+  сброса (+30 с) вместо слепых проб по таймеру; `-i` — запасной интервал, если текст 429 не
+  распознан; `-g <сек>` — дополнительный запас после первой `200` с перепроверкой; при `200`
   запускает переданную команду.
 - **Unauth-прогон не доказывает отсутствие инъекций/XSS/SSRF:** защищённые ручки отдают 401 до
   бизнес-логики, поэтому в отчёте будут только находки про доступ без аутентификации. В тексте
@@ -490,6 +511,9 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
   завершиться за 1–2 минуты до `stop` (`Completed` → фаза уже ушла дальше), и отмена убивает уже
   следующие агенты; после резюма они перезапускаются с нуля. Перед `stop` смотреть `status` и
   время последней строки лога (таймстампы в логе UTC, +3 МСК), убеждаться, что фаза стоит.
+  `stop --yes` — кооперативная отмена (`cancel`), а через grace-окно принудительное `terminate`:
+  при мёртвом воркере workflow в Temporal получает статус **TERMINATED** (в CLI — `stopped`) —
+  это штатный исход `stop`, а не сбой.
 - **`Total Cost: $0.0000`** при custom-провайдере без прайсинга — не показатель.
 - **AGPL-3.0**: внутреннее применение допустимо; обязательства — при распространении доработок.
 - **Не выдавать матрицу WSTG за полную проверку:** OSS Shannon покрывает 5 классов; в отчёте это
@@ -505,9 +529,11 @@ JSON-спецификация → `scripts/build_demo_report.py --spec steps.jso
   `SHANNON_FORWARD_HOSTS=false`.
 - `scripts/inject-tls-config.sh` — ждёт `cli.config.json` воркспейса и ставит `ignoreHTTPSErrors: true`
   (цели с самоподписанным или корпоративным сертификатом, которому не доверяет Chromium).
-- `scripts/wait-quota.sh` — ожидание сброса квоты LLM-шлюза (проба `chat/completions` той же моделью
-  раз в N минут; `429` с текстом квоты диагностируется напрямую, т.к. Shannon помечает это как
-  `context_limit`; ключ — через `SHANNON_AI_API_KEY`) и запуск команды по успеху — авторезюм прогона.
+- `scripts/wait-quota.sh` — ожидание сброса квоты LLM-шлюза и запуск команды по успеху (авторезюм
+  прогона): проба `chat/completions` той же моделью с промптом ~17k токенов (пинг даёт ложный
+  `200` в остатке катящегося окна), из тела `429` берётся «try again in N seconds» и скрипт спит
+  до сброса, `-i` — запасной интервал, `-g` — запас с перепроверкой после первой `200`; ключ —
+  через `SHANNON_AI_API_KEY`.
 - `scripts/creds-to-config.py` — сборка `config.yaml` из файла учётных данных стенда (шаблон с
   `{username}`/`{password}`/`{success_value}`; права 600; пароль не печатается; `--role admin|operator`).
 - `scripts/cdp.mjs` — минимальный CDP-драйвер видимого Chrome (goto/eval/evalnet/click/drag/
