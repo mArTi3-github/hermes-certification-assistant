@@ -9,6 +9,7 @@
   * одинаковое число колонок в строках markdown-таблиц;
   * раздел «Скиллы профиля»: число `---` между скиллами, пустые строки вокруг них,
     у каждой метки-подписи нет точки в конце, порядок меток внутри подраздела скилла;
+    метка «Пример промпта» необязательна (у служебных скиллов поля может не быть);
   * рендер pandoc gfm (если pandoc установлен): `<hr />` столько же, `<h4>` в разделе нет.
 
 Коды возврата: 0 — замечаний нет; 1 — есть список в stdout; 2 — файл не найден.
@@ -23,8 +24,9 @@ import sys
 from pathlib import Path
 
 DEFAULT_LABELS = ["Описание", "Вход", "Выход", "Алгоритм работы", "Пример промпта"]
+OPTIONAL_LABELS = {"Пример промпта"}
 SECTION_TITLE = "Скиллы профиля"
-SKILL_HEADING = re.compile(r"^### ([a-z0-9-]+/[a-z0-9-]+)\s*$")
+SKILL_HEADING = re.compile(r"^### ([a-z0-9-]+(?:/[a-z0-9-]+)+)\s*$")
 
 
 def slug(text: str) -> str:
@@ -87,16 +89,22 @@ def check_skill_section(lines: list[str], labels: list[str], issues: list[str]) 
     if start is None:
         issues.append(f"раздел «## {SECTION_TITLE}» не найден")
         return 0
-    # Конец раздела — `## `, который не является категорией: у категории сразу (через пустые
-    # строки) идёт заголовок скилла `### <категория>/<имя>`, у следующего раздела — текст.
+    # Конец раздела — `## `, внутри которого (до следующего `## `) нет ни одного заголовка
+    # скилла `### <категория>/<имя>`. Между `## Категория` и первым скиллом может быть
+    # вводный текст или таблица (`### Карта «проверка → скилл»`), поэтому смотреть только на
+    # соседнюю непустую строку нельзя.
     end = len(lines)
     for j in range(start + 1, len(lines)):
         if not lines[j].startswith("## "):
             continue
         k = j + 1
-        while k < len(lines) and not lines[k].strip():
+        has_skill = False
+        while k < len(lines) and not lines[k].startswith("## "):
+            if SKILL_HEADING.match(lines[k]):
+                has_skill = True
+                break
             k += 1
-        if k < len(lines) and SKILL_HEADING.match(lines[k]):
+        if has_skill:
             continue  # это заголовок категории внутри раздела
         end = j
         break
@@ -141,11 +149,10 @@ def check_skill_section(lines: list[str], labels: list[str], issues: list[str]) 
             try:
                 positions.append(body.index(f"**{label}**"))
             except ValueError:
-                issues.append(f"{name}: нет метки **{label}**")
+                if label not in OPTIONAL_LABELS:
+                    issues.append(f"{name}: нет метки **{label}**")
                 positions.append(-1)
         found = [p for p in positions if p >= 0]
-        if found == sorted(found) and len(found) == len(labels):
-            continue
         if found != sorted(found):
             issues.append(f"{name}: порядок меток нарушен (ожидается {' → '.join(labels)})")
     return expected_rules
