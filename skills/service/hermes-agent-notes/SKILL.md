@@ -1,7 +1,7 @@
 ---
 name: hermes-agent-notes
 description: "Дополнения к hermes-agent: контекст, доступ, секреты."
-version: 1.5.0
+version: 1.6.0
 metadata:
   hermes:
     tags: [hermes, context, compression, remote-access, profiles, team]

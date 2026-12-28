@@ -2,10 +2,11 @@
 # Ждёт сброса квоты LLM-шлюза, затем запускает команду — обычно авторезюм прогона Shannon
 # после падения агентов по 429 (Token limit exceeded … N tokens per M hours).
 #
-# Проба — минимальный chat/completions (~5 токенов) той же моделью, что и прогон: Shannon
-# в error.log помечает такую ошибку как context_limit и текст не печатает, состояние квоты
-# узнаётся только прямой пробой. Из тела 429 скрипт берёт заявленное время до сброса
-# ("... Please try again in N seconds") и спит до него (+30 c), а не по фиксированному
+# Проба — chat/completions той же моделью с промптом размером в первый вызов агента
+# (~15–20k токенов текста): в остатке катящегося окна пинг на ~10 токенов проходит и даёт
+# ложный 200 — прогон стартует и падает на первых секундах. При 200 такая проба расходует
+# ~17k токенов — ничтожно против окна в миллионы. Из тела 429 скрипт берёт заявленное время
+# до сброса ("... Please try again in N seconds") и спит до него (+30 с), а не по фиксированному
 # интервалу; если текст распознать не удалось — падает на -i. Ключ шлюза скрипт не ищет —
 # он должен быть уже в окружении в SHANNON_AI_API_KEY (тот же способ, что и у shannon-run.sh:
 # ключ извлекает вызывающий).
@@ -49,10 +50,14 @@ BASE_URL=$(jq -r --arg p "$PROV" '.providers[$p].baseUrl // empty' "$MODELS_JSON
 if [ -z "$BASE_URL" ]; then echo "не найден baseUrl провайдера '$PROV' в $MODELS_JSON" >&2; exit 2; fi
 
 BODY="${TMPDIR:-/tmp}/wait-quota-probe.json"
+# ~2500 повторов 6 слов ≈ 17k токенов — размер первого вызова агента Shannon
+PROMPT=$(printf 'lorem ipsum dolor sit amet %.0s' $(seq 1 2500))
 probe() {
-  curl -s -m 30 -o "$BODY" -w '%{http_code}' "$BASE_URL/chat/completions" \
+  local payload
+  payload=$(jq -nc --arg m "$MODEL" --arg p "$PROMPT" '{model:$m,messages:[{role:"user",content:$p}],max_tokens:5}')
+  curl -s -m 60 -o "$BODY" -w '%{http_code}' "$BASE_URL/chat/completions" \
     -H "Content-Type: application/json" -H "Authorization: Bearer $SHANNON_AI_API_KEY" \
-    -d "{\"model\":\"$MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"ping\"}],\"max_tokens\":5}"
+    -d "$payload"
 }
 
 # Секунды до сброса окна из тела 429, либо пусто.
