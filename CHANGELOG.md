@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-28 — stand-asa 1.1.0: мультистековый адаптер scripts/surface_scan_multilang.py (C#/ASP.NET Core + NestJS BFF + Go MCP, флаги --bff-dir/--mcp-dir, kind mcp/websocket, вёрстка code/overflow-wrap), якоря обработчиков для C#/TS/Go; исправлены обход каталогов относительно корня, проверка authenticate для Go-маршрутов и MCP, команды сверки NestJS/C# в SKILL.md; hermes-agent-notes 1.6.1: правило read_file перед перезаписью (stale_write_blocked), заметка про шару на стенде; dist-fuzz-check-report 1.3.2: установка markdown тем же интерпретатором (kristiandemole-spec)
+
 ## 1.73.0 — 2026-12-28
 
 - 2026-12-28 — profile-contribution, session-miss-mining: справка по README-примерам и выгрузке постановок; README: реальные примеры промптов из истории вместо ИИ-заготовок (mArTi3-github)

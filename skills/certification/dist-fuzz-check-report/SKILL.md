@@ -1,7 +1,7 @@
 ---
 name: dist-fuzz-check-report
 description: Проверка материалов фаззинг-тестирования по Методике ВУ.
-version: 1.3.1
+version: 1.3.2
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
@@ -49,7 +49,10 @@ metadata:
 
 - Текст требований отдельно не нужен: он встроен в скилл
   (`references/dist-fuzz-requirements.md`).
-- `python3` (stdlib достаточно; для HTML-версии отчёта нужен модуль `markdown`).
+- `python3` (stdlib достаточно; для HTML-версии отчёта нужен модуль `markdown`). Если `import markdown`
+  падает — ставить пакет **тем же** интерпретатором, которым запускается генератор
+  (`<python> -m pip install markdown`), и проверять `python -c 'import markdown'`: у разных python
+  в профиле разные окружения, установка в один другому не видна.
 - `unzip`/`zipinfo` для точечной распаковки; `sha256sum` для фиксации хеша материалов.
 - Свободное место: материалы легко занимают 20+ ГиБ в распакованном виде —
   **распаковывать выборочно** (см. шаг 3), не «unzip всего».

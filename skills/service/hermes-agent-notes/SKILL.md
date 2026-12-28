@@ -1,7 +1,7 @@
 ---
 name: hermes-agent-notes
 description: "Дополнения к hermes-agent: контекст, доступ, секреты."
-version: 1.6.0
+version: 1.6.1
 metadata:
   hermes:
     tags: [hermes, context, compression, remote-access, profiles, team]
@@ -62,3 +62,8 @@ Hermes перестают приезжать. Всё, чего нет в сто�
    Имя переменной нужно разрешить (`terminal.env_passthrough` или `required_environment_variables`
    скилла). Значение токена в чат и в логи не выводить — только `grep -c` и `test -n "$VAR"`.
    Подробности — `references/secrets-env-and-passthrough.md`.
+7. **Переписывание существующего файла начинается с `read_file`.** `write_file` поверх файла
+   отказывает (`stale_write_blocked`), пока содержимое не прочитано в этой же задаче: `skill_view`
+   и создание файла через `skill_manage` чтением не считаются. Поэтому: переписать скилл целиком —
+   сначала `read_file` (все страницы; при `truncated: true` — дальше с `offset`), потом `write_file`;
+   точечная правка на несколько строк — `patch`, ему предварительное чтение не нужно.
