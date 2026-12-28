@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- 2026-12-28 — confluence-wiki: опубликован скилл чтения Confluence через MCP wiki-management-system — перенос из productivity в service, раздел «Если MCP ещё не настроен» (команды config set, WIKI_TOKEN, /reload mcp); hermes-agent-notes: раздел «Раздать подключение коллегам» (MCP-настройка не едет с профилем); stand-ptest: заметки по сборщику сводного отчёта (unauth + auth); WIKI_TOKEN в env_requires (required: false), раздел README (mArTi3-github)
+
 ## 1.71.0 — 2026-12-25
 
 - 2026-12-25 — Сверка с вики-статьёй «Проверки при сертификации»: коды проверок (Проверка: <КОД>) в 10 SKILL.md; attack-surface-analysis переименован в stand-asa (STAND.ASA, source-based); общий генератор HTML вынесен в certification/tools/md-report-html; единый словарь вердиктов (Соответствует / с замечаниями / Не соответствует / Не подтверждено материалами / Не применимо); dist-fuzz/SKILL.md сжат с переносом грабель в references/pitfalls.md; попутно: service-скиллы (hermes-agent-notes, interview, profile-audit, profile-contribution), session-miss-mining capability_hints (mArTi3-github)
