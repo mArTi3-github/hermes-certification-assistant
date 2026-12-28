@@ -17,7 +17,7 @@
 Hermes: он приезжает с установкой и обновляется вместе с Hermes (см. [Что внутри](#что-внутри)).
 
 **Навигация:**
-- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`stand-asa`](#certificationstand-asa), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc), [`stand-nscan`](#certificationstand-nscan), [`stand-ptest`](#certificationstand-ptest), [`md-report-html`](#certificationtoolsmd-report-html)
+- **Сертификация:** [`stand-ftest`](#certificationstand-ftest), [`stand-ftest-check-report`](#certificationstand-ftest-check-report), [`prep-info-check-report`](#certificationprep-info-check-report), [`dist-fuzz`](#certificationdist-fuzz), [`dist-fuzz-check-report`](#certificationdist-fuzz-check-report), [`dist-inst-check-report`](#certificationdist-inst-check-report), [`dist-tst-check-report`](#certificationdist-tst-check-report), [`dist-crc`](#certificationdist-crc), [`src-complexity`](#certificationsrc-complexity), [`src-sast`](#certificationsrc-sast), [`src-sast-check-report`](#certificationsrc-sast-check-report), [`src-dep-check-report`](#certificationsrc-dep-check-report), [`stand-asa`](#certificationstand-asa), [`pt-siem-correlation-rules`](#certificationpt-siem-correlation-rules), [`stand-cscan`](#certificationstand-cscan), [`stand-crc`](#certificationstand-crc), [`stand-nscan`](#certificationstand-nscan), [`stand-ptest`](#certificationstand-ptest), [`md-report-html`](#certificationtoolsmd-report-html)
 - **SSDLC:** [`rbpo-regulation-revision`](#ssdlcrbpo-regulation-revision)
 - **Служебные:** [`profile-contribution`](#serviceprofile-contribution), [`profile-audit`](#serviceprofile-audit), [`skill-refine`](#serviceskill-refine), [`interview`](#serviceinterview), [`task-clarification`](#servicetask-clarification), [`hermes-agent-notes`](#servicehermes-agent-notes), [`session-miss-mining`](#servicesession-miss-mining)
 - **Методология:** [`document-analysis`](#methodologydocument-analysis), [`document-base`](#methodologydocument-base), [`corpus-methodologist`](#methodologycorpus-methodologist), [`explanatory-note-argumentation`](#methodologyexplanatory-note-argumentation)
@@ -364,6 +364,32 @@ certification). Для проверок, не перечисленных в та
 
 ---
 
+### certification/pt-siem-correlation-rules
+
+**Описание**
+
+Разбор и правка корреляционных правил PT SIEM (язык XP): семантика квантификаторов и операторов времени (`within`/`timer`), аудит копирования полей в `on`, механическая проверка файла правила скриптом `check_rule.py`. Правило обычно идёт свидетельством в протокол проверки, поэтому ответ фиксирует, что проверено механически, а что не запускалось.
+
+**Вход**
+- **Обязательно:** текст правила XP (блоки `event` / `rule` / `init` / `on` / `emit`) или файл `<имя>.rule` и вопрос по нему (порог, задержка срабатывания, дубли, объяснение).
+- **Опционально:** ожидаемое поведение словами («после 3 неудачных попыток за минуту»), имя правила в базе знаний для сверки.
+
+**Выход**
+
+Исправленный файл правила, таблица изменений «было / стало / почему» и пояснение семантики, обосновывающее выбранный порог; отдельно — что проверено механически и что не выполнялось (GUI PTSIEMSDK на ВМ нет).
+
+**Алгоритм работы**
+1. Разобрать правило на блоки и прочитать условие последовательности буквально: `[N,]` — «N и больше», а не «ровно N».
+2. Сверить квантификатор со словесной формулировкой порога и выбрать оператор времени осознанно: `within` срабатывает в момент выполнения условия, `timer` — только после закрытия окна, отсчитанного от первого события.
+3. Проверить ограничения последовательности (открытые квантификаторы на последнем событии с `within` запрещены) и копирование полей в `on`: необъявленная переменная молча даёт пустое поле.
+4. Убрать мёртвые присваивания, проверить имя правила и наличие `filter::NotFromCorrelator()`.
+5. Прогнать `python3 scripts/check_rule.py <файл.rule>` и отдать правило файлом с таблицей изменений.
+
+**Пример промпта**
+> Проверь правило `<файл.rule>`: инцидент должен появляться после третьей неудачной попытки входа за минуту — поправь порог и объясни, что было не так.
+
+---
+
 ### certification/stand-asa
 
 **Описание**
@@ -371,8 +397,8 @@ certification). Для проверок, не перечисленных в та
 Проверка **STAND.ASA** (этап STAND): выделение по исходникам участков кода, обрабатывающих данные из внешних интерфейсов, и мест валидации — воспроизводимый source-based анализ поверхности атаки без сборки и стенда, когда доступен только архив исходников. Инструментальному (стендовому) выделению модулей поверхности атаки альтернативен: результат пригоден для сверки с ним и для наполнения PREP.INFO; стендовый анализ — возможное направление развития скилла.
 
 **Вход**
-- **Обязательно:** исходники продукта (git-клон или архив, Python + FastAPI/Starlette); имя продукта и каталог вывода.
-- **Опционально:** глубина обхода графа (`--max-depth`, по умолчанию 8); документация продукта для сверки выводов; стенд и/или сборка для расширения проверки.
+- **Обязательно:** исходники продукта (git-клон или архив; Python + FastAPI/Starlette либо C#/ASP.NET Core + NestJS BFF + Go MCP); имя продукта и каталог вывода.
+- **Опционально:** глубина обхода графа (`--max-depth`, по умолчанию 8 для Python и 6 для мультистекового адаптера); каталоги BFF и MCP (`--bff-dir`, `--mcp-dir`, без флагов ищутся сами); документация продукта для сверки выводов; стенд и/или сборка для расширения проверки.
 
 **Выход**
 
@@ -380,7 +406,7 @@ certification). Для проверок, не перечисленных в та
 
 **Алгоритм работы**
 1. Зафиксировать вход: версию/коммит, состав репозитория, исключения.
-2. Прогнать `surface_scan.py --root <src> --name <продукт> --out <outdir>`.
+2. Прогнать экстрактор по стеку: `surface_scan.py --root <src> --name <продукт> --out <outdir>` (Python/FastAPI) или `surface_scan_multilang.py …` (C#/ASP.NET + NestJS + Go).
 3. Независимо проверить полноту извлечения маршрутов и якорей обработчиков.
 4. Выборочно подтвердить статусы валидации (не менее 5 интерфейсов, включая все `unvalidated` и загрузку файлов) и выводы.
 5. Отдать HTML + JSON; JSON — машиночитаемый источник, HTML собирается из него.

@@ -653,7 +653,7 @@ p,li{max-width:110ch}
 table{border-collapse:collapse;width:100%;margin:12px 0 24px;font-size:13px}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
 th{background:var(--soft);font-weight:600}
-code{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);padding:1px 4px;border-radius:3px}
+code{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
 pre{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);border:1px solid var(--line);
 border-radius:6px;padding:10px 12px;overflow:auto;margin:8px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .card{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:0 0 18px}
@@ -749,7 +749,7 @@ def render_html(ctx: dict) -> str:
     for i, itf in enumerate(ctx["interfaces"], 1):
         parts.append(f"<div class='card'><h3>{i}. <code>{esc(itf['method'])} {esc(itf['path'])}</code></h3>")
         parts.append(f"<div><span class='k'>Обработчик:</span> <code>{esc(itf['handler']['qual'])}</code> "
-                     f"({esc(itf['handler']['file'])}:{itf['handler']['line']})</div>")
+                     f"<code>{esc(itf['handler']['file'])}:{itf['handler']['line']}</code></div>")
         if itf.get("note"):
             parts.append(f"<div><span class='k'>Примечание:</span> {esc(itf['note'])}</div>")
         parts.append(f"<div><span class='k'>Класс нарушителя:</span> {esc(itf['auth']['label'])} — {esc(itf['auth']['reason'])}</div>")
@@ -995,7 +995,7 @@ def build(root: Path, name: str, outdir: Path, max_depth: int, commit: str = "")
 
     ctx = {
         "schema": "attack-surface/1",
-        "tool_version": "0.1.0",
+        "tool_version": "0.2.0",
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "product": {"name": name, "root": str(root), "commit": commit or git_commit(root)},
         "scope": {"languages": ["Python"], "framework": "FastAPI/Starlette", "build": "not used"},

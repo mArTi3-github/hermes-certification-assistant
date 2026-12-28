@@ -1,13 +1,13 @@
 ---
 name: stand-asa
 description: "STAND.ASA: поверхность атаки по исходникам, без стенда."
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: MIT
 platforms: [linux, macos]
 metadata:
   hermes:
-    tags: [appsec, certification, fstec, stand-asa, attack-surface, static-analysis, fastapi, python, html-report]
+    tags: [appsec, certification, fstec, stand-asa, attack-surface, static-analysis, fastapi, python, csharp, aspnet, nestjs, go, html-report]
     related_skills: [codebase-inspection, stand-ftest, src-sast]
 ---
 
@@ -36,10 +36,15 @@ metadata:
 - **Опционально:** глубина обхода графа (`--max-depth`, по умолчанию 8); документация продукта
   для сверки выводов; стенд и/или сборка для расширения проверки.
 
-## Scope (сознательно узкий)
+## Scope
 
-Поддерживается: **Python + FastAPI/Starlette**. Анализ детерминированный, без сборки и без запуска.
-Другие стеки — через адаптеры (см. `references/adapters.md`), контракт JSON не меняется.
+Поддерживается:
+- **Python + FastAPI/Starlette** — `scripts/surface_scan.py`.
+- **C# / ASP.NET Core + NestJS (BFF) + Go (MCP)** — `scripts/surface_scan_multilang.py` (тот же контракт
+  `attack-surface.html`/`surface.json`, рендер HTML берётся из `surface_scan.py`).
+
+Анализ детерминированный, без сборки и без запуска. Другие стеки — через адаптеры
+(см. `references/adapters.md`), контракт JSON не меняется.
 
 Отчёт отвечает на три вопроса по каждому сетевому интерфейсу:
 1. Где обработчик и какие параметры он принимает.
@@ -53,17 +58,29 @@ metadata:
 
 1. **Зафиксировать вход.** `git clone --depth 1` (или распаковать архив), записать `git rev-parse HEAD`,
    состав репозитория, исключения (`tests/`, `third_party/`, генераты). Версия и коммит попадут в отчёт.
-2. **Прогнать экстрактор.**
+2. **Прогнать экстрактор — по стеку.**
    ```bash
+   # Python + FastAPI/Starlette
    python3 scripts/surface_scan.py --root <src> --name "<продукт>" --out <outdir> [--max-depth 8]
+   # C#/ASP.NET + NestJS BFF + Go MCP (каталоги ищутся сами или задаются флагами)
+   python3 scripts/surface_scan_multilang.py --root <src> --name "<продукт>" --out <outdir> [--max-depth 6] \
+     [--bff-dir <путь от src>] [--mcp-dir <путь от src>]
    ```
    Выход: `<outdir>/attack-surface.html` и `<outdir>/surface.json`.
 3. **Проверить полноту извлечения маршрутов независимым способом** (обязательно):
    ```bash
-   grep -rhoE '@(router|app)\.(get|post|put|patch|delete|websocket)\("[^"]+"' <src> | sort | uniq -c
+   grep -rhoE '@(router|app)\.(get|post|put|patch|delete|websocket)\("[^"]+"' <src> | sort | uniq -c   # FastAPI
+   grep -rhoE '@(Get|Post|Put|Patch|Delete)\s*\(' <src>/*/*controller.ts | wc -l                      # NestJS: сверять по файлам
+   grep -rhoE '\[(Microsoft\.AspNetCore\.Mvc\.)?Http(Get|Post|Put|Patch|Delete)\b' --include='*.cs' <src> | wc -l
    ```
    Число и список путей должны совпасть с `surface.json`. Расхождение — баг адаптера, а не свойство продукта.
-4. **Проверить якоря обработчиков.** Для каждой записи `handler.file:line` строка должна начинаться с `def`/`async def`.
+   Мок-серверы (`*.Mock/Generated`) и тестовые проекты в счёт не входят — их надо вычесть отдельно.
+   Для C#/NestJS сверять распределение по файлам, а не одну сумму: считать декораторы по каждому контроллеру
+   (`Counter` по файлам) и сравнивать с `handler.file` в `surface.json` — только так ловится потерянный контроллер.
+4. **Проверить якоря обработчиков.** Для каждой записи `handler.file:line` в окне ±2 строки должно быть
+   объявление: Python — `def`/`async def`, C# — имя метода (у `abstract`/`override` тоже), NestJS — имя
+   метода после декораторов, Go — `HandleFunc`/`AddTool`/константа пути. То же проверять для
+   функций с `depth > 0` в `reachable`.
 5. **Выборочно подтвердить статусы валидации по исходнику** (минимум 5 интерфейсов, включая все с `unvalidated`
    и все с `file-upload`). Статус — эвристика, в отчёт он идёт как «признаки», а не как приговор.
 6. **Проверить сгенерированные выводы** (`conclusions`): аутентификация, административные по названию интерфейсы,
@@ -118,6 +135,27 @@ metadata:
 - **Выводы про «все интерфейсы без аутентификации»** сверять с документацией продукта: совпадение с разделом
   Security Notes — хороший сигнал, расхождение — повод перепроверить поиск auth-паттернов.
 - **Дедуплицировать evidence** по `(file, line, kind)`: один и тот же путь достигается несколькими ветками.
+- **ASP.NET: `abstract` в списке модификаторов.** Без него не парсятся `public abstract Task<T> X(...)` —
+  абстрактные контроллеры (NSwag-генерация) выпадают целиком, а их маршруты затем приходят только из YAML без auth.
+- **Контрактный маршрут без атрибутов в коде:** у сервисов вида «адаптер поверх сгенерированного
+  `XControllerBase`» маршрут есть только в swagger-YAML, а реализация — `override`-метод. Атрибут
+  `[Authorize]` искать на классе адаптера: у одного адаптера он есть, у другого нет — проверять каждый.
+- **NestJS-декораторы парсить по балансу скобок.** `@ApiOperation({ summary: ... })` тянется на несколько
+  строк и содержит фигурные скобки; простая регулярка по строке даёт фантомные методы с именем в одну букву.
+- **Сервис валидации в NestJS-проектах** может быть no-op в production (class-validator только в лог) —
+  не считать его схемной валидацией; проверять условие включения (`isProduction` и т. п.).
+- **Go-роуты вида `mux.HandleFunc("GET "+SomeConst+"/path", ...)`** — путь это конкатенация констант;
+  без склейки строк в таблице получаются маршруты `/{SomeConst}/path`.
+- **MCP-инструменты, регистрируемые в цикле** (`sdk.AddTool(server, &sdk.Tool{Name: t.name...})` поверх таблицы
+  констант с именами инструментов) — иначе в отчёт попадает один инструмент с именем `t`; инструменты-конструкторы
+  (`sdk.AddTool(server, newTool(), ...)`) надо искать по `func X() *sdk.Tool`.
+- **Выводы в `conclusions` формулировать ровно настолько, насколько позволяет код.** Прежде чем писать
+  «SSRF» про эндпоинт, принимающий URL/путь, проследить сборку адреса: если адрес это `baseUrl + url`
+  с фиксированным `baseUrl`, это доступ к внутренним путям/обход маршрутизации, а не произвольный хост;
+  если адрес берётся целиком из запроса — SSRF. То же для аутентификации: «валидация не выполняется»
+  подтверждать кодом (например, сервис валидации включается только вне production и только логирует).
+- **Вёрстка: длинные `qual`-имена без пробелов распирают страницу по ширине.** Инлайн `<code>` нужен
+  `overflow-wrap:anywhere`, а файл-якорь в карточке оборачивать в `<code>`; проверять `scrollWidth == clientWidth`.
 
 ## Extending
 
@@ -131,6 +169,8 @@ metadata:
 
 ## Files
 
-- `scripts/surface_scan.py` — экстрактор + генератор HTML (stdlib, Python 3.10+).
+- `scripts/surface_scan.py` — экстрактор + генератор HTML для Python/FastAPI (stdlib, Python 3.10+).
+- `scripts/surface_scan_multilang.py` — экстрактор для C#/ASP.NET Core + NestJS BFF + Go MCP;
+  использует рендер и контракт `surface_scan.py`.
 - `references/method.md` — контракт `surface.json`, правила статусов, шаблон разделов отчёта.
 - `references/adapters.md` — как добавить язык/фреймворк, чем заменять AST-BFS на больших объёмах.

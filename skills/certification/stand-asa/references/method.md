@@ -5,21 +5,22 @@
 ```json
 {
   "schema": "attack-surface/1",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "generated_at": "<UTC>",
   "product": {"name": "...", "root": "<abs path>", "commit": "<sha>"},
   "scope": {"languages": ["Python"], "framework": "FastAPI/Starlette", "build": "not used"},
   "stats": {
     "routes": 0, "no_auth": 0, "uploads": 0,
     "by_status": {}, "by_method": {}, "reachable_funcs": 0, "sinks": 0,
-    "files": 0, "loc": 0, "code_loc": 0, "by_lang": [[".py", 0]], "by_ext": [[".py", 0]]
+    "files": 0, "loc": 0, "code_loc": 0, "by_lang": [[".py", 0]], "by_ext": [[".py", 0]],
+    "api_routes": 0, "reachable_unique": 0
   },
   "interfaces": [{
     "id": "METHOD path", "method": "POST", "path": "/api/...",
-    "kind": "http|static|docs", "note": "...",
+    "kind": "http|static|docs|mcp|websocket", "note": "...",
     "handler": {"qual": "module.Class.method", "file": "rel/path.py", "line": 0},
     "params": [{"name": "", "annotation": "", "default": "", "kind": "body|body-model|file-upload|query|path|form|dependency|framework-object|body-scalar"}],
-    "auth": {"class": "unauthenticated|unknown|admin-only", "label": "...", "reason": "..."},
+    "auth": {"class": "unauthenticated|authenticated|unknown|admin-only", "label": "...", "reason": "..."},
     "validation": {"status": "...", "label": "...", "evidence": [{"kind": "", "weight": 0, "file": "", "line": 0, "text": "", "where": ""}]},
     "reachable": {"functions": [{"qual": "", "file": "", "line": 0, "depth": 0}], "unresolved": 0},
     "sinks": [{"kind": "", "file": "", "line": 0, "text": "", "where": ""}],
@@ -31,7 +32,13 @@
 
 Инварианты, которые нельзя нарушать при расширении:
 
-- `handler.file:line` указывает на строку объявления функции (`def`/`async def`).
+- `handler.file:line` указывает на строку объявления функции/метода; для каждого языка это своя форма —
+  Python `def`/`async def`, C# имя метода (включая `public abstract`/`override`), NestJS имя метода
+  после декораторов, Go строка с `HandleFunc`/`AddTool` или константой пути. Проверка якорей должна
+  принимать все эти формы, а не искать только `def` (иначе сотни ложных срабатываний на C#/TS/Go).
+- Для не-HTTP интерфейсов `kind` — `mcp` (инструмент MCP, путь `mcp/v1/tool/<name>`) или `websocket`
+  (путь `socket.io#<событие>`); `method` у них — `MCP`/`WS`. `auth.class: authenticated` означает
+  «в коде есть проверка доступа (guard, `[Authorize]`, bearer)» — в отличие от `unknown`, где признака нет.
 - `reachable.functions[0]` — сам обработчик с `depth = 0`; далее BFS-фронт, а не точные пути.
 - `validation.evidence[*].file/line` — реальные строки исходника; текст строки обрезан, но не переписан.
 - `sinks` не являются уязвимостями: это операции, требующие проверки происхождения данных.

@@ -5,6 +5,7 @@
 
 ## Unreleased
 
+- 2026-12-28 — Дельта профиля, накопленная с 1.29.1: новый скилл pt-siem-correlation-rules (правила корреляции PT SIEM/XP: квантификаторы, within/timer, аудит on, scripts/check_rule.py) и раздел README; stand-asa: мультистековый адаптер scripts/surface_scan_multilang.py (C#/ASP.NET Core + NestJS BFF + Go MCP, пути через --bff-dir/--mcp-dir), якоря обработчиков для C#/TS/Go, kind mcp/websocket, вёрстка code/overflow-wrap, версия 1.1.0; profile-contribution 1.43.2: выравнивание клона на main до сверки, триаж отставшего профиля после переименований, ручная публикация нового скилла в отставшем профиле, абсолютный путь --save, строки таблицы ошибок, заметки о переименовании в references/skill-scope-and-naming.md; hermes-agent-notes 1.6.1: правило про read_file перед перезаписью (stale_write_blocked), заметка про шару на стенде; dist-fuzz-check-report 1.3.2 и src-dep-check-report 1.1.2: уточнения по установке markdown и регистрозависимой замене опечаток (kristiandemole-spec)
 ## 1.72.0 — 2026-12-28
 
 - 2026-12-28 — confluence-wiki: опубликован скилл чтения Confluence через MCP wiki-management-system — перенос из productivity в service, раздел «Если MCP ещё не настроен» (команды config set, WIKI_TOKEN, /reload mcp); hermes-agent-notes: раздел «Раздать подключение коллегам» (MCP-настройка не едет с профилем); stand-ptest: заметки по сборщику сводного отчёта (unauth + auth); WIKI_TOKEN в env_requires (required: false), раздел README (mArTi3-github)
